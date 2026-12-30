@@ -28,7 +28,7 @@ Solo la fase actual tiene archivos de tarea. Las futuras son una línea hasta ce
 | Tarea | Título | Estado | Depende de |
 |---|---|---|---|
 | [F0-01](tareas/F0-01-entorno-y-proyecto-base.md) | Verificar entorno, instalar herramientas y dejar el proyecto base compilando en Android y Windows | 🟨 | — |
-| [F0-02](tareas/F0-02-datos-reales-y-formatos.md) | Inspeccionar M3U, EPG y Xtream reales y fijar los formatos de entrada | ⛔ | F0-01 |
+| [F0-02](tareas/F0-02-datos-reales-y-formatos.md) | Inspeccionar M3U, EPG y Xtream reales y fijar los formatos de entrada | 🟨 | F0-01 |
 | F1-01 | Modelo de datos y almacenamiento local SQLite | ⬜ | F0-02 |
 | F1-02 | Lector de listas M3U (URL y archivo) | ⬜ | F0-02 |
 | F1-03 | Cliente Xtream Codes (canales en vivo) | ⬜ | F0-02 |
@@ -59,10 +59,10 @@ Nadie los da por ciertos: se miden y se anotan con fuente y fecha.
 | Versión estable actual de Flutter y requisitos mínimos reales (Android y Windows) | Verificado 2026-12-30 (F0-01): Flutter 3.50.4 estable, Dart 3.14.4, VS Build Tools 2026 18.13.2 aceptado, Android SDK 36.1.0, JDK 21, NDK 28.2.13676358 |
 | Versión de `media_kit` y compatibilidad con Flutter actual; soporte de HLS y MPEG-TS | F1-01 |
 | Herramientas de build de Windows (VS Build Tools con C++) y de Android (SDK y JDK) | Verificado 2026-12-30 (F0-01): `flutter doctor -v` sin issues; APK debug y exe Windows compilados |
-| Formato real de la lista M3U del proveedor (variantes, grupos, atributos, URLs de streams) | F0-02 |
-| Formato real del EPG XMLTV (tamaño, compresión, husos horarios, canales sin mapear) | F0-02 |
-| API real de Xtream Codes (endpoints, campos, autenticación, límites) | F0-02 |
-| CORS y códecs que sirve el proveedor real (relevante para la futura web) | F0-02 |
+| Formato real de la lista M3U del proveedor (variantes, grupos, atributos, URLs de streams) | Verificado 2026-12-30 (F0-02) con iptv-org: `cl.m3u` 224 canales y `spa.m3u` 2.445; HLS `.m3u8` en su mayoría, algunas URLs sin extensión, `.mpd`, `.flv`, `.php`; cabeceras `http-referrer` y `http-user-agent`; CORS `*` en las listas. Detalle en `docs/04-formatos-de-entrada.md` |
+| Formato real del EPG XMLTV (tamaño, compresión, husos horarios, canales sin mapear) | Verificado 2026-12-30 (F0-02): guía de `spa.m3u` (epg.kanya.io) gzip 4,7 MB → XML 39,1 MB, 1.401 canales, 63.027 programas, fechas `+0000`; cubre 0/224 de `cl.m3u` y 43/2.445 de `spa.m3u`; sin CORS. `guides.json` de iptv-org existe; XML por sitio sin localizar |
+| API real de Xtream Codes (endpoints, campos, autenticación, límites) | Sin cuenta real aún: no verificado. Se verifica en F1-03 |
+| CORS y códecs que sirve el proveedor real (relevante para la futura web) | Muestra 2026-12-30 (F0-02): listas y API de iptv-org con CORS `*`; 9/10 streams de `cl.m3u` con CORS; HLS master con H.264 y AAC (240p a 1080p); EPG de kanya sin CORS |
 | Soporte de Flutter en LG webOS y empaquetado de apps webOS | F7-01 |
 | Códecs y navegación con control remoto en LG webOS | F7-02 |
 
@@ -72,8 +72,10 @@ Las decisiones (con fecha y autor) viven en `docs/01-contexto-y-decisiones.md`; 
 
 ## Pendientes del humano
 
-- Revisar F0-01 (rama `f0-01-entorno-y-proyecto-base`, en revisión): tras el visto bueno del revisor pasa a ✅.
-- Listas para F0-02: se usan las públicas de iptv-org (`cl.m3u`, `spa.m3u`) y el EPG de `epg.kanya.io`; si aparece una cuenta Xtream Codes real, pasarla en local para F1-03.
+- Aprobar F0-01 y F0-02 (ramas `f0-01-entorno-y-proyecto-base` y `f0-02-datos-reales-y-formatos`) para cerrar la puerta PF0.
+- EPG: elegir A) función XMLTV genérica con "Sin programación" cuando no hay coincidencia (recomendada) o B) buscar una fuente EPG mejor antes de F1-04. La guía de kanya no cubre canales chilenos.
+- Xtream Codes: elegir A) implementar F1-03 contra la API estándar y ajustar cuando haya cuenta real (recomendada) o B) conseguir una cuenta antes de F1-03.
+- Confirmar que se usan ambas listas públicas de iptv-org (`cl.m3u` y `spa.m3u`) como datos de desarrollo y pruebas.
 - Definir el `applicationId` definitivo (hoy `com.example.iptv_app`) antes de publicar.
 
 ## Notas de los agentes
@@ -81,3 +83,5 @@ Las decisiones (con fecha y autor) viven en `docs/01-contexto-y-decisiones.md`; 
 - **2026-12-30 · Arquitecto.** Entrevista cerrada (13 preguntas) y fase 0 verificada en el equipo: Windows 11, Ryzen 5 5600, 16 GB de RAM, 330 GB libres; Android Studio y SDK android-36 presentes (`adb` fuera del PATH, sin `cmdline-tools`); Flutter y Visual Studio C++ ausentes; sin repositorio git; sin datos reales aún. Decisiones D1 a D15 en `docs/01-contexto-y-decisiones.md`.
 - **2026-12-30 · Arquitecto.** Núcleo generado (AGENTS.md, docs 01 a 03, plan general, estado y tareas F0-01 y F0-02). `verificar_plan.py --estricto`: OK (0 errores, 0 avisos); contexto máximo estimado 2.345 palabras. Pendiente de aprobación del humano para arrancar F0-01.
 - **2026-12-30 · F0-01 (constructor).** Entorno listo: Flutter 3.50.4 + VS Build Tools 2026 18.13.2 + Android SDK 36.1.0 (cmdline-tools 24.0.0, NDK 28.2.13676358 instalados; PATH de usuario y `ANDROID_HOME` actualizados). `flutter doctor -v`: No issues found. Proyecto Flutter `iptv_app` creado en la raíz (android y windows), `minSdk = 26`. TDD: rojo `flutter test` (0 widgets con `iptv-app`) → verde (+2 pruebas) y `flutter analyze` sin issues. `flutter build apk --debug` OK; `flutter build windows --debug` OK; exe de Windows arrancó (257.9 MB en debug) y app instalada y corriendo en emulador Medium_Phone_API_36.1 con el texto `iptv-app` en pantalla. Rama `f0-01-entorno-y-proyecto-base`. En revisión.
+- **2026-12-30 · F0-01 (revisor independiente).** Veredicto: **APROBAR**. `flutter analyze` y `flutter test` (+2) en verde, `flutter doctor -v` sin issues. Hallazgos menores: orden TDD en un solo commit, README/comentarios de plantilla en inglés y etiqueta visible `iptv_app`; los tres se corrigieron después (commit 877171a: etiqueta `iptv-app` en Android y ventana Windows, README en español). Pendiente: visto bueno del humano para pasar F0-01 a ✅.
+- **2026-12-30 · F0-02 (constructor).** Datos reales analizados: `cl.m3u` (224 canales, 45 KB, 24 grupos, 90 hosts) y `spa.m3u` (2.445 canales, 528 KB, 77 grupos, 864 hosts), ambas de iptv-org con CORS `*`; HLS H.264 + AAC en la muestra (10/10 responden, 9/10 con CORS). EPG de `spa.m3u` (kanya): gzip 4,7 MB → XML 39,1 MB, 1.401 canales, 63.027 programas, cubre 0/224 de `cl.m3u` y 43/2.445 de `spa.m3u`, sin CORS. Xtream Codes: sin cuenta real, no verificado. Escrito `docs/04-formatos-de-entrada.md`. Rama `f0-02-datos-reales-y-formatos`. En revisión.
