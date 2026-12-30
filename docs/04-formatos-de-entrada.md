@@ -1,6 +1,6 @@
 # 04 · Formatos de entrada (M3U, EPG y Xtream)
 
-> Fuente de verdad de los formatos. Fijada en F0-02 (2026-12-30) con datos públicos reales de iptv-org y el EPG declarado en la lista en español. Lo no verificado está marcado.
+> Fuente de verdad de los formatos. Fijada en F0-02 (2026-12-30) con datos públicos reales de iptv-org y el EPG declarado en la lista en español. Lo no verificado está marcado; los ejemplos de líneas son ficticios (dominios `.invalid`, misma forma que los datos observados).
 
 ## Listas M3U (verificado 2026-12-30)
 
@@ -12,7 +12,7 @@ Fuente: iptv-org (`https://iptv-org.github.io/iptv/`), pública, sin credenciale
 | Tamaño | 45 KB | 528 KB |
 | Grupos distintos | 24 (General 76, Undefined 39, Music 24, Entertainment 14, News 14…) | 77 (General 939, Undefined 237, Religious 189, Music 185…) |
 | Hosts distintos | 90 | 864 |
-| Extensiones de URL | 221 `.m3u8`, 3 sin extensión | 2.403 `.m3u8`, 26 sin extensión, 6 `.php`, 3 `.flv`, 3 `.mpd`, 1 `.mp4` |
+| Extensiones de URL | 221 `.m3u8`, 3 sin extensión | 2.403 `.m3u8`, 26 sin extensión, 6 `.php`, 3 `.flv`, 3 `.mpd`, 1 `.mp4`, 3 URLs que son solo dominio `*.workers.dev` sin ruta |
 | Esquema | 184 https, 40 http | 1.990 https, 455 http |
 | Cabeceras por stream | 1 `http-user-agent`, 2 `http-referrer` (+3 `#EXTVLCOPT`) | 51 `http-user-agent`, 69 `http-referrer` (+120 `#EXTVLCOPT`) |
 | Cabecera del archivo | `#EXTM3U` | `#EXTM3U x-tvg-url="https://epg.kanya.io/us/guide.xml.gz"` |
@@ -21,14 +21,26 @@ Fuente: iptv-org (`https://iptv-org.github.io/iptv/`), pública, sin credenciale
 - Atributos de `#EXTINF` observados: `tvg-id` (formato `Canal.pais@Feed`, por ejemplo `13C.cl@SD`), `tvg-logo` (URL de imagen) y `group-title` (categoría; puede traer `;`, por ejemplo `Animation;Kids`). El nombre va tras la coma, con calidad entre paréntesis y marcas como `[Not 24/7]`.
 - Cabeceras por stream: `http-referrer` y `http-user-agent` pueden venir como atributo de `#EXTINF` o como línea `#EXTVLCOPT:clave=valor` antes de la URL. El lector debe guardarlas y pasarlas al reproductor.
 - Reglas para el lector M3U: aceptar `#EXTM3U` con o sin atributos; ignorar líneas desconocidas; asociar a cada `#EXTINF` la primera línea que no empiece por `#`; descartar entradas sin URL; no exigir extensión `.m3u8`; conservar el nombre tal cual; grupo vacío se guarda como "Sin grupo".
-- Muestra de los 10 primeros streams de `cl.m3u`: 10/10 responden 200; 9/10 con CORS; son HLS master con H.264 (`avc1.*`) y AAC (`mp4a.40.2`), resoluciones de 240p a 1080p. Un host no envía CORS.
+- Muestra de los 10 primeros streams de `cl.m3u` (medición 2026-12-30, dato volátil): 10/10 responden 200; CORS en 9/10 en la primera medición y 10/10 en la segunda, minutos después; 9/10 son HLS master con H.264 (`avc1.*`) y AAC (`mp4a.40.2`), resoluciones de 240p a 1080p.
+- Ejemplo ficticio de entrada M3U:
+  ```
+  #EXTM3U x-tvg-url="https://epg.ejemplo.invalid/guia.xml.gz"
+  #EXTINF:-1 tvg-id="CanalEjemplo.cl@SD" tvg-logo="https://logos.ejemplo.invalid/canal.png" group-title="General",Canal Ejemplo (1080p)
+  #EXTVLCOPT:http-referrer=https://sitio.ejemplo.invalid/
+  https://stream.ejemplo.invalid/live/canal/master.m3u8
+  ```
 
 ## EPG (verificado 2026-12-30)
 
 - `x-tvg-url` de `spa.m3u`: `https://epg.kanya.io/us/guide.xml.gz` → gzip de 4,7 MB, XML de 39,1 MB, 1.401 canales, 63.027 programas, del 2026-12-29 17:00 UTC al 2027-01-04 23:30 UTC. Fechas `AAAAMMDDhhmmss +0000`. Sin CORS.
 - Mapeo por `tvg-id` exacto: `cl.m3u` 0 de 224 con guía; `spa.m3u` 43 de 2.445 (1 %). Esa guía es sobre todo de Estados Unidos y no cubre canales chilenos.
-- API de iptv-org: `guides.json` (25,9 MB, CORS `*`) trae 181.158 entradas `{channel, feed, site, site_id, site_name, lang, sources}`, 150 de canales `.cl`. El XML hospedado por sitio no se localizó (el patrón probado dio 404): por verificar.
+- API de iptv-org: `guides.json` (25,9 MB, CORS `*`) trae 181.158 entradas `{channel, feed, site, site_id, site_name, lang, sources}`; 56 entradas (35 canales distintos) tienen `channel` terminado en `.cl` (criterio: sufijo `.cl`). El XML hospedado por sitio no se localizó (el patrón probado dio 404): por verificar.
 - Reglas para el lector EPG: aceptar XMLTV por URL o archivo, con o sin gzip; convertir las fechas con offset a hora local; mapear por `tvg-id` exacto; canal sin guía se muestra como "Sin programación"; no cargar el XML completo en memoria (39 MB): parsear en streaming hacia SQLite.
+- Ejemplo ficticio de entrada EPG:
+  ```
+  <channel id="CanalEjemplo.cl@SD"><display-name>Canal Ejemplo</display-name></channel>
+  <programme start="20261230120000 +0000" stop="20261230130000 +0000" channel="CanalEjemplo.cl@SD"><title>Programa de ejemplo</title></programme>
+  ```
 
 ## Xtream Codes (no verificado)
 
