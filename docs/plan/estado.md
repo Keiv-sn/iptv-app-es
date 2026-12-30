@@ -27,7 +27,7 @@ Solo la fase actual tiene archivos de tarea. Las futuras son una línea hasta ce
 
 | Tarea | Título | Estado | Depende de |
 |---|---|---|---|
-| [F0-01](tareas/F0-01-entorno-y-proyecto-base.md) | Verificar entorno, instalar herramientas y dejar el proyecto base compilando en Android y Windows | 🟦 | — |
+| [F0-01](tareas/F0-01-entorno-y-proyecto-base.md) | Verificar entorno, instalar herramientas y dejar el proyecto base compilando en Android y Windows | 🟨 | — |
 | [F0-02](tareas/F0-02-datos-reales-y-formatos.md) | Inspeccionar M3U, EPG y Xtream reales y fijar los formatos de entrada | ⛔ | F0-01 |
 | F1-01 | Modelo de datos y almacenamiento local SQLite | ⬜ | F0-02 |
 | F1-02 | Lector de listas M3U (URL y archivo) | ⬜ | F0-02 |
@@ -56,9 +56,9 @@ Nadie los da por ciertos: se miden y se anotan con fuente y fecha.
 
 | Hecho | Dónde se verifica |
 |---|---|
-| Versión estable actual de Flutter y requisitos mínimos reales (Android y Windows) | F0-01 |
-| Versión de `media_kit` y compatibilidad con Flutter actual; soporte de HLS y MPEG-TS | F0-01, F1-01 |
-| Herramientas de build de Windows (VS 2022 Build Tools con C++) y de Android (SDK y JDK) | F0-01 |
+| Versión estable actual de Flutter y requisitos mínimos reales (Android y Windows) | Verificado 2026-12-30 (F0-01): Flutter 3.50.4 estable, Dart 3.14.4, VS Build Tools 2026 18.13.2 aceptado, Android SDK 36.1.0, JDK 21, NDK 28.2.13676358 |
+| Versión de `media_kit` y compatibilidad con Flutter actual; soporte de HLS y MPEG-TS | F1-01 |
+| Herramientas de build de Windows (VS Build Tools con C++) y de Android (SDK y JDK) | Verificado 2026-12-30 (F0-01): `flutter doctor -v` sin issues; APK debug y exe Windows compilados |
 | Formato real de la lista M3U del proveedor (variantes, grupos, atributos, URLs de streams) | F0-02 |
 | Formato real del EPG XMLTV (tamaño, compresión, husos horarios, canales sin mapear) | F0-02 |
 | API real de Xtream Codes (endpoints, campos, autenticación, límites) | F0-02 |
@@ -72,11 +72,12 @@ Las decisiones (con fecha y autor) viven en `docs/01-contexto-y-decisiones.md`; 
 
 ## Pendientes del humano
 
-- Instalar Flutter SDK estable (D12) y avisar cuando `flutter doctor` esté listo.
-- Conseguir una lista M3U real y una fuente EPG (URL o archivo) para F0-02. Son sensibles: se prueban en local, no se suben al repositorio.
-- Decidir si instala VS 2022 Build Tools con C++ o si lo instala el agente con winget.
+- Revisar F0-01 (rama `f0-01-entorno-y-proyecto-base`, en revisión): tras el visto bueno del revisor pasa a ✅.
+- Listas para F0-02: se usan las públicas de iptv-org (`cl.m3u`, `spa.m3u`) y el EPG de `epg.kanya.io`; si aparece una cuenta Xtream Codes real, pasarla en local para F1-03.
+- Definir el `applicationId` definitivo (hoy `com.example.iptv_app`) antes de publicar.
 
 ## Notas de los agentes
 
 - **2026-12-30 · Arquitecto.** Entrevista cerrada (13 preguntas) y fase 0 verificada en el equipo: Windows 11, Ryzen 5 5600, 16 GB de RAM, 330 GB libres; Android Studio y SDK android-36 presentes (`adb` fuera del PATH, sin `cmdline-tools`); Flutter y Visual Studio C++ ausentes; sin repositorio git; sin datos reales aún. Decisiones D1 a D15 en `docs/01-contexto-y-decisiones.md`.
 - **2026-12-30 · Arquitecto.** Núcleo generado (AGENTS.md, docs 01 a 03, plan general, estado y tareas F0-01 y F0-02). `verificar_plan.py --estricto`: OK (0 errores, 0 avisos); contexto máximo estimado 2.345 palabras. Pendiente de aprobación del humano para arrancar F0-01.
+- **2026-12-30 · F0-01 (constructor).** Entorno listo: Flutter 3.50.4 + VS Build Tools 2026 18.13.2 + Android SDK 36.1.0 (cmdline-tools 24.0.0, NDK 28.2.13676358 instalados; PATH de usuario y `ANDROID_HOME` actualizados). `flutter doctor -v`: No issues found. Proyecto Flutter `iptv_app` creado en la raíz (android y windows), `minSdk = 26`. TDD: rojo `flutter test` (0 widgets con `iptv-app`) → verde (+2 pruebas) y `flutter analyze` sin issues. `flutter build apk --debug` OK; `flutter build windows --debug` OK; exe de Windows arrancó (257.9 MB en debug) y app instalada y corriendo en emulador Medium_Phone_API_36.1 con el texto `iptv-app` en pantalla. Rama `f0-01-entorno-y-proyecto-base`. En revisión.
