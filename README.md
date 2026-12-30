@@ -1,17 +1,21 @@
-# iptv_app
+# iptv-app
 
-A new Flutter project.
+App de IPTV para Android y Windows: rápida, intuitiva, fácil de usar y con buen diseño. Reproduce canales en vivo desde listas M3U y Xtream Codes, con guía EPG, favoritos y búsqueda.
 
-## Getting Started
+## Documentación del proyecto
 
-This project is a starting point for a Flutter application.
+- `AGENTS.md`: contexto y reglas para agentes.
+- `docs/plan/estado.md`: estado, puertas y hoja de ruta.
+- `docs/plan/00-plan-general.md`: fases del plan.
+- `docs/01-contexto-y-decisiones.md`: decisiones con fecha.
+- `docs/02-alcance-y-calidad.md`: alcance v1 y calidad medible.
+- `docs/03-arquitectura.md`: capas, reproductor y rendimiento.
 
-A few resources to get you started if this is your first Flutter project:
+## Comandos
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```
+flutter analyze
+flutter test
+flutter run -d windows
+flutter run -d android
+```
