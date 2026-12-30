@@ -1,0 +1,22 @@
+# Plan de tarea (vive en disco, no en el historial)
+PLAN-DE-TAREA.md
+
+# Secretos, credenciales y datos reales
+.env
+*.secret
+credenciales*
+listas/
+epg/
+*.jks
+*.keystore
+key.properties
+
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/

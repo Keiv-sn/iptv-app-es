@@ -1,0 +1,82 @@
+<!-- plan: fase_actual=0 idioma=es revisor=si -->
+# Estado del proyecto
+
+> Documento vivo. Los agentes agregan notas; el humano aprueba. Una tarea solo pasa a **Hecha** con el visto bueno del revisor y del humano.
+> Estados: ⬜ Pendiente · 🟦 En curso · 🟨 En revisión · ✅ Hecha · ⛔ Bloqueada
+
+**Última actualización:** 2026-12-30 · **Fase actual:** 0 (Verificación)
+
+## Puertas
+
+| Puerta | Qué decide | Estado |
+|---|---|---|
+| PF0 | Cierre de la fase 0: entorno listo y datos reales (M3U, EPG, Xtream) inspeccionados y decididos | ⬜ |
+| PF1 | Cierre de la fase 1 y aprobación de las tareas de la fase 2 | ⬜ |
+| PF2 | Cierre de la fase 2 y aprobación de las tareas de la fase 3 | ⬜ |
+| PF3 | Cierre de la fase 3 y aprobación de las tareas de la fase 4 | ⬜ |
+| PF4 | Cierre de la v1 (fase 4): umbrales medidos y builds release aprobadas | ⬜ |
+| PF5 | Cierre de películas y series (VOD) | ⬜ |
+| PF6 | Cierre de la versión web | ⬜ |
+| PF7 | Cierre de LG webOS | ⬜ |
+
+Frase para registrar una puerta: *"Puerta X cerrada el AAAA-MM-DD por [nombre]: resultado ___, informe ___."*
+
+## Hoja de ruta
+
+Solo la fase actual tiene archivos de tarea. Las futuras son una línea hasta cerrar su puerta de fase.
+
+| Tarea | Título | Estado | Depende de |
+|---|---|---|---|
+| [F0-01](tareas/F0-01-entorno-y-proyecto-base.md) | Verificar entorno, instalar herramientas y dejar el proyecto base compilando en Android y Windows | 🟦 | — |
+| [F0-02](tareas/F0-02-datos-reales-y-formatos.md) | Inspeccionar M3U, EPG y Xtream reales y fijar los formatos de entrada | ⛔ | F0-01 |
+| F1-01 | Modelo de datos y almacenamiento local SQLite | ⬜ | F0-02 |
+| F1-02 | Lector de listas M3U (URL y archivo) | ⬜ | F0-02 |
+| F1-03 | Cliente Xtream Codes (canales en vivo) | ⬜ | F0-02 |
+| F1-04 | Lector de EPG XMLTV e indexado local | ⬜ | F1-01 |
+| F1-05 | Favoritos y búsqueda sobre la base local | ⬜ | F1-01 |
+| F2-01 | Interfaz Reproductor + implementación media_kit | ⬜ | F1-02, F1-03, F1-05 |
+| F2-02 | Reproducción en vivo y zapping ≤ 2 s | ⬜ | F2-01 |
+| F3-01 | Gestión de listas y ajustes | ⬜ | F1-03, F1-05 |
+| F3-02 | Pantalla de canales en vivo (grupos, logos, virtualización) | ⬜ | F3-01 |
+| F3-03 | Pantalla de reproducción y zapping (teclado en PC, PiP) | ⬜ | F2-02, F3-02 |
+| F3-04 | Guía EPG en la interfaz | ⬜ | F1-04, F3-03 |
+| F3-05 | Favoritos y búsqueda en la interfaz | ⬜ | F1-05, F3-02 |
+| F4-01 | Rendimiento, accesibilidad y medición de umbrales | ⬜ | F3-04, F3-05 |
+| F4-02 | Empaquetado y entrega v1 (APK Android y build Windows release) | ⬜ | F4-01 |
+| F5-01 | Catálogo VOD por Xtream Codes (películas y series) | ⬜ | F4-02 |
+| F5-02 | Pantallas y reproducción VOD | ⬜ | F5-01 |
+| F6-01 | Reproductor web (`<video>` + hls.js) e interfaz adaptable | ⬜ | F4-02 |
+| F6-02 | Despliegue web/PWA y pruebas en navegadores | ⬜ | F6-01 |
+| F7-01 | Investigar empaquetado y soporte en LG webOS | ⬜ | F6-02 |
+| F7-02 | Adaptar y probar en LG TV (control remoto, códecs) | ⬜ | F7-01 |
+
+## Hechos externos por verificar
+
+Nadie los da por ciertos: se miden y se anotan con fuente y fecha.
+
+| Hecho | Dónde se verifica |
+|---|---|
+| Versión estable actual de Flutter y requisitos mínimos reales (Android y Windows) | F0-01 |
+| Versión de `media_kit` y compatibilidad con Flutter actual; soporte de HLS y MPEG-TS | F0-01, F1-01 |
+| Herramientas de build de Windows (VS 2022 Build Tools con C++) y de Android (SDK y JDK) | F0-01 |
+| Formato real de la lista M3U del proveedor (variantes, grupos, atributos, URLs de streams) | F0-02 |
+| Formato real del EPG XMLTV (tamaño, compresión, husos horarios, canales sin mapear) | F0-02 |
+| API real de Xtream Codes (endpoints, campos, autenticación, límites) | F0-02 |
+| CORS y códecs que sirve el proveedor real (relevante para la futura web) | F0-02 |
+| Soporte de Flutter en LG webOS y empaquetado de apps webOS | F7-01 |
+| Códecs y navegación con control remoto en LG webOS | F7-02 |
+
+## Decisiones
+
+Las decisiones (con fecha y autor) viven en `docs/01-contexto-y-decisiones.md`; aquí solo se anotan correcciones.
+
+## Pendientes del humano
+
+- Instalar Flutter SDK estable (D12) y avisar cuando `flutter doctor` esté listo.
+- Conseguir una lista M3U real y una fuente EPG (URL o archivo) para F0-02. Son sensibles: se prueban en local, no se suben al repositorio.
+- Decidir si instala VS 2022 Build Tools con C++ o si lo instala el agente con winget.
+
+## Notas de los agentes
+
+- **2026-12-30 · Arquitecto.** Entrevista cerrada (13 preguntas) y fase 0 verificada en el equipo: Windows 11, Ryzen 5 5600, 16 GB de RAM, 330 GB libres; Android Studio y SDK android-36 presentes (`adb` fuera del PATH, sin `cmdline-tools`); Flutter y Visual Studio C++ ausentes; sin repositorio git; sin datos reales aún. Decisiones D1 a D15 en `docs/01-contexto-y-decisiones.md`.
+- **2026-12-30 · Arquitecto.** Núcleo generado (AGENTS.md, docs 01 a 03, plan general, estado y tareas F0-01 y F0-02). `verificar_plan.py --estricto`: OK (0 errores, 0 avisos); contexto máximo estimado 2.345 palabras. Pendiente de aprobación del humano para arrancar F0-01.
