@@ -211,6 +211,53 @@ void main() {
   );
 
   test(
+    'un fallo a mitad de un lote revierte la transaccion completa',
+    () async {
+      final fuenteId = await crearFuente();
+      await expectLater(
+        canales.guardarCanales([
+          Canal(
+            fuenteId: fuenteId,
+            nombre: 'Canal valido',
+            url: 'https://stream.ejemplo.invalid/valido',
+          ),
+          const Canal(
+            fuenteId: 99999,
+            nombre: 'Canal huerfano',
+            url: 'https://stream.ejemplo.invalid/huerfano',
+          ),
+        ]),
+        throwsA(isA<DatabaseException>()),
+      );
+      expect(await canales.contarCanales(fuenteId), 0);
+      expect(await db.query('canales'), isEmpty);
+
+      await epg.guardarCanalesEpg([
+        const CanalEpg(id: 'canal-ok', nombre: 'Canal OK'),
+      ]);
+      final base = DateTime.utc(2026, 12, 30);
+      await expectLater(
+        epg.guardarProgramas([
+          Programa(
+            canalEpgId: 'canal-ok',
+            titulo: 'Programa valido',
+            inicio: base,
+            fin: base.add(const Duration(hours: 1)),
+          ),
+          Programa(
+            canalEpgId: 'canal-inexistente',
+            titulo: 'Programa huerfano',
+            inicio: base,
+            fin: base.add(const Duration(hours: 1)),
+          ),
+        ]),
+        throwsA(isA<DatabaseException>()),
+      );
+      expect(await epg.contarProgramas(), 0);
+    },
+  );
+
+  test(
     'normaliza nombres para busqueda y filtra por fuente, grupo y limite',
     () async {
       final fuenteId = await crearFuente();

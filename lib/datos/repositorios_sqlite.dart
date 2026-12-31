@@ -256,11 +256,20 @@ class RepositorioEpgSqlite implements RepositorioEpg {
     await _db.transaction((txn) async {
       final lote = txn.batch();
       for (final canal in canales) {
-        lote.rawInsert(
-          'INSERT INTO canales_epg (id, nombre, icono) VALUES (?, ?, ?) '
-          'ON CONFLICT(id) DO UPDATE SET '
-          'nombre = excluded.nombre, icono = excluded.icono',
-          [canal.id, canal.nombre, canal.icono],
+        // INSERT OR IGNORE + UPDATE en lugar de UPSERT: la sintaxis
+        // ON CONFLICT DO UPDATE exige SQLite 3.24 y Android 8-10 (API 26-29)
+        // trae SQLite anterior. El UPDATE no borra la fila, asi que no
+        // dispara la cascada que eliminaria los programas del canal.
+        lote.insert('canales_epg', {
+          'id': canal.id,
+          'nombre': canal.nombre,
+          'icono': canal.icono,
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
+        lote.update(
+          'canales_epg',
+          {'nombre': canal.nombre, 'icono': canal.icono},
+          where: 'id = ?',
+          whereArgs: [canal.id],
         );
       }
       await lote.commit(noResult: true);
@@ -275,21 +284,25 @@ class RepositorioEpgSqlite implements RepositorioEpg {
     await _db.transaction((txn) async {
       final lote = txn.batch();
       for (final programa in programas) {
-        lote.rawInsert(
-          'INSERT INTO programas '
-          '(canal_epg_id, titulo, descripcion, inicio, fin) '
-          'VALUES (?, ?, ?, ?, ?) '
-          'ON CONFLICT(canal_epg_id, inicio) DO UPDATE SET '
-          'titulo = excluded.titulo, '
-          'descripcion = excluded.descripcion, '
-          'fin = excluded.fin',
-          [
-            programa.canalEpgId,
-            programa.titulo,
-            programa.descripcion,
-            _msUtc(programa.inicio),
-            _msUtc(programa.fin),
-          ],
+        final inicioMs = _msUtc(programa.inicio);
+        final finMs = _msUtc(programa.fin);
+        // Mismo patron compatible con SQLite 3.18 que en guardarCanalesEpg.
+        lote.insert('programas', {
+          'canal_epg_id': programa.canalEpgId,
+          'titulo': programa.titulo,
+          'descripcion': programa.descripcion,
+          'inicio': inicioMs,
+          'fin': finMs,
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
+        lote.update(
+          'programas',
+          {
+            'titulo': programa.titulo,
+            'descripcion': programa.descripcion,
+            'fin': finMs,
+          },
+          where: 'canal_epg_id = ? AND inicio = ?',
+          whereArgs: [programa.canalEpgId, inicioMs],
         );
       }
       await lote.commit(noResult: true);

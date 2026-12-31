@@ -29,6 +29,8 @@ abstract class RepositorioCanales {
   /// Guarda los canales en lote dentro de una transaccion.
   Future<void> guardarCanales(List<Canal> canales);
 
+  /// Lista canales de una fuente o grupo. Para listas grandes la interfaz
+  /// debe usar consultas paginadas como [buscarCanales].
   Future<List<Canal>> listarCanales(int fuenteId, {int? grupoId});
 
   Future<List<Canal>> listarCanalesPorTvgId(String tvgId);
