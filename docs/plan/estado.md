@@ -1,16 +1,16 @@
-<!-- plan: fase_actual=0 idioma=es revisor=si -->
+<!-- plan: fase_actual=1 idioma=es revisor=si -->
 # Estado del proyecto
 
 > Documento vivo. Los agentes agregan notas; el humano aprueba. Una tarea solo pasa a **Hecha** con el visto bueno del revisor y del humano.
 > Estados: ⬜ Pendiente · 🟦 En curso · 🟨 En revisión · ✅ Hecha · ⛔ Bloqueada
 
-**Última actualización:** 2026-12-30 · **Fase actual:** 0 (Verificación)
+**Última actualización:** 2026-12-30 · **Fase actual:** 1 (Datos y almacenamiento)
 
 ## Puertas
 
 | Puerta | Qué decide | Estado |
 |---|---|---|
-| PF0 | Cierre de la fase 0: entorno listo y datos reales (M3U, EPG, Xtream) inspeccionados y decididos | ⬜ |
+| PF0 | Cierre de la fase 0: entorno listo y datos reales (M3U, EPG, Xtream) inspeccionados y decididos | ✅ |
 | PF1 | Cierre de la fase 1 y aprobación de las tareas de la fase 2 | ⬜ |
 | PF2 | Cierre de la fase 2 y aprobación de las tareas de la fase 3 | ⬜ |
 | PF3 | Cierre de la fase 3 y aprobación de las tareas de la fase 4 | ⬜ |
@@ -27,13 +27,13 @@ Solo la fase actual tiene archivos de tarea. Las futuras son una línea hasta ce
 
 | Tarea | Título | Estado | Depende de |
 |---|---|---|---|
-| [F0-01](tareas/F0-01-entorno-y-proyecto-base.md) | Verificar entorno, instalar herramientas y dejar el proyecto base compilando en Android y Windows | 🟨 | — |
-| [F0-02](tareas/F0-02-datos-reales-y-formatos.md) | Inspeccionar M3U, EPG y Xtream reales y fijar los formatos de entrada | 🟨 | F0-01 |
-| F1-01 | Modelo de datos y almacenamiento local SQLite | ⬜ | F0-02 |
-| F1-02 | Lector de listas M3U (URL y archivo) | ⬜ | F0-02 |
-| F1-03 | Cliente Xtream Codes (canales en vivo) | ⬜ | F0-02 |
-| F1-04 | Lector de EPG XMLTV e indexado local | ⬜ | F1-01 |
-| F1-05 | Favoritos y búsqueda sobre la base local | ⬜ | F1-01 |
+| [F0-01](tareas/F0-01-entorno-y-proyecto-base.md) | Verificar entorno, instalar herramientas y dejar el proyecto base compilando en Android y Windows | ✅ | — |
+| [F0-02](tareas/F0-02-datos-reales-y-formatos.md) | Inspeccionar M3U, EPG y Xtream reales y fijar los formatos de entrada | ✅ | F0-01 |
+| [F1-01](tareas/F1-01-modelo-de-datos-y-sqlite.md) | Modelo de datos y almacenamiento local SQLite | ⬜ | F0-02 |
+| [F1-02](tareas/F1-02-lector-m3u.md) | Lector de listas M3U (URL y archivo) | ⬜ | F0-02, F1-01 |
+| [F1-03](tareas/F1-03-cliente-xtream-codes.md) | Cliente Xtream Codes (canales en vivo) | ⬜ | F0-02, F1-01 |
+| [F1-04](tareas/F1-04-lector-epg-xmltv.md) | Lector de EPG XMLTV e indexado local | ⬜ | F1-01 |
+| [F1-05](tareas/F1-05-favoritos-y-busqueda.md) | Favoritos y búsqueda sobre la base local | ⬜ | F1-01 |
 | F2-01 | Interfaz Reproductor + implementación media_kit | ⬜ | F1-02, F1-03, F1-05 |
 | F2-02 | Reproducción en vivo y zapping ≤ 2 s | ⬜ | F2-01 |
 | F3-01 | Gestión de listas y ajustes | ⬜ | F1-03, F1-05 |
@@ -57,11 +57,12 @@ Nadie los da por ciertos: se miden y se anotan con fuente y fecha.
 | Hecho | Dónde se verifica |
 |---|---|
 | Versión estable actual de Flutter y requisitos mínimos reales (Android y Windows) | Verificado 2026-12-30 (F0-01): Flutter 3.50.4 estable, Dart 3.14.4, VS Build Tools 2026 18.13.2 aceptado, Android SDK 36.1.0, JDK 21, NDK 28.2.13676358 |
-| Versión de `media_kit` y compatibilidad con Flutter actual; soporte de HLS y MPEG-TS | F1-01 |
+| Versión de `media_kit` y compatibilidad con Flutter actual; soporte de HLS y MPEG-TS | F2-01 |
 | Herramientas de build de Windows (VS Build Tools con C++) y de Android (SDK y JDK) | Verificado 2026-12-30 (F0-01): `flutter doctor -v` sin issues; APK debug y exe Windows compilados |
+| Paquete SQLite disponible y compatible con Flutter actual en Android, Windows y pruebas | F1-01 |
 | Formato real de la lista M3U del proveedor (variantes, grupos, atributos, URLs de streams) | Verificado 2026-12-30 (F0-02) con iptv-org: `cl.m3u` 224 canales y `spa.m3u` 2.445; HLS `.m3u8` en su mayoría, algunas URLs sin extensión, `.mpd`, `.flv`, `.php`; cabeceras `http-referrer` y `http-user-agent`; CORS `*` en las listas. Detalle en `docs/04-formatos-de-entrada.md` |
 | Formato real del EPG XMLTV (tamaño, compresión, husos horarios, canales sin mapear) | Verificado 2026-12-30 (F0-02): guía de `spa.m3u` (epg.kanya.io) gzip 4,7 MB → XML 39,1 MB, 1.401 canales, 63.027 programas, fechas `+0000`; cubre 0/224 de `cl.m3u` y 43/2.445 de `spa.m3u`; sin CORS. `guides.json` de iptv-org existe; XML por sitio sin localizar |
-| API real de Xtream Codes (endpoints, campos, autenticación, límites) | Sin cuenta real aún: no verificado. Se verifica en F1-03 |
+| API real de Xtream Codes (endpoints, campos, autenticación, límites) | Sin cuenta real aún: no verificado. Decisión D17: F1-03 se implementa contra la API estándar con servidor simulado y se verifica cuando haya cuenta real |
 | CORS y códecs que sirve el proveedor real (relevante para la futura web) | Muestra 2026-12-30 (F0-02, dato volátil): listas y API de iptv-org con CORS `*`; 10/10 streams de `cl.m3u` responden, CORS en 9/10 (primera medición) y 10/10 (segunda); 9/10 HLS master con H.264 y AAC (240p a 1080p); EPG de kanya sin CORS |
 | Soporte de Flutter en LG webOS y empaquetado de apps webOS | F7-01 |
 | Códecs y navegación con control remoto en LG webOS | F7-02 |
@@ -72,11 +73,10 @@ Las decisiones (con fecha y autor) viven en `docs/01-contexto-y-decisiones.md`; 
 
 ## Pendientes del humano
 
-- Aprobar F0-01 y F0-02 (ramas `f0-01-entorno-y-proyecto-base` y `f0-02-datos-reales-y-formatos`) para cerrar la puerta PF0.
-- EPG: elegir A) función XMLTV genérica con "Sin programación" cuando no hay coincidencia (recomendada) o B) buscar una fuente EPG mejor antes de F1-04. La guía de kanya no cubre canales chilenos.
-- Xtream Codes: elegir A) implementar F1-03 contra la API estándar y ajustar cuando haya cuenta real (recomendada) o B) conseguir una cuenta antes de F1-03.
-- Confirmar que se usan ambas listas públicas de iptv-org (`cl.m3u` y `spa.m3u`) como datos de desarrollo y pruebas.
-- Definir el `applicationId` definitivo (hoy `com.example.iptv_app`) antes de publicar.
+- Definir el `applicationId` definitivo (propuesta: `io.github.keivsn.iptvapp`; hoy es el provisional `com.example.iptv_app`) antes de la release (F4-02).
+- Aprobar el plan de F1-01 y la dependencia SQLite que se proponga en `PLAN-DE-TAREA.md` (regla 7 de `AGENTS.md`).
+- Cuando exista una cuenta Xtream Codes real, pasarla en local para verificar F1-03 sin subirla al repositorio.
+- Cuando existan listas M3U o EPG reales del usuario, probarlas en local en F1-02 y F1-04 sin subirlas al repositorio.
 
 ## Notas de los agentes
 
@@ -86,3 +86,11 @@ Las decisiones (con fecha y autor) viven en `docs/01-contexto-y-decisiones.md`; 
 - **2026-12-30 · F0-01 (revisor independiente).** Veredicto: **APROBAR**. `flutter analyze` y `flutter test` (+2) en verde, `flutter doctor -v` sin issues. Hallazgos menores: orden TDD en un solo commit, README/comentarios de plantilla en inglés y etiqueta visible `iptv_app`; los tres se corrigieron después (commit 877171a: etiqueta `iptv-app` en Android y ventana Windows, README en español). Pendiente: visto bueno del humano para pasar F0-01 a ✅.
 - **2026-12-30 · F0-02 (constructor).** Datos reales analizados: `cl.m3u` (224 canales, 45 KB, 24 grupos, 90 hosts) y `spa.m3u` (2.445 canales, 528 KB, 77 grupos, 864 hosts), ambas de iptv-org con CORS `*`; HLS H.264 + AAC en la muestra (10/10 responden, CORS 9/10 y luego 10/10). EPG de `spa.m3u` (kanya): gzip 4,7 MB → XML 39,1 MB, 1.401 canales, 63.027 programas, cubre 0/224 de `cl.m3u` y 43/2.445 de `spa.m3u`, sin CORS. Xtream Codes: sin cuenta real, no verificado. Escrito `docs/04-formatos-de-entrada.md`. Rama `f0-02-datos-reales-y-formatos`. En revisión.
 - **2026-12-30 · F0-02 (revisor independiente).** Veredicto inicial: **DEVOLVER**. Hallazgos: cifra errónea de `guides.json` (decía 150; son 56 entradas / 35 canales con `channel` terminado en `.cl`), faltaba el `PLAN-DE-TAREA.md` de F0-02, la fila de extensiones de `spa.m3u` no sumaba 2.445 (faltaban 3 URLs `*.workers.dev`), la muestra CORS/códecs debía rotularse como volátil y con fechas, y faltaban ejemplos de líneas M3U y EPG. Todo corregido en el commit 685ecdf; re-revisión: **APROBAR** (un hallazgo menor de formato, corregido después). Pendiente: visto bueno del humano para pasar F0-02 a ✅.
+- **2026-12-30 · Cierre de fase 0 (informe).**
+  - Fase 0 cerrada el 2026-12-30 por Kevin.
+  - Hecho: F0-01 entorno y proyecto base (`flutter doctor` sin issues; APK debug y exe Windows compilados y ejecutados; revisor APROBAR) y F0-02 formatos reales (`docs/04-formatos-de-entrada.md`; revisor APROBAR).
+  - Diferencias con el plan: EPG de kanya cubre 0/224 de `cl.m3u` y 43/2.445 de `spa.m3u` → decisión D16: opción A (XMLTV genérico con "Sin programación"); Xtream sin cuenta real → decisión D17: opción A (API estándar con servidor simulado y ajuste con cuenta real); listas reales no disponibles → decisión D18: `cl.m3u` y `spa.m3u` de iptv-org más pruebas sintéticas para los huecos.
+  - Hechos verificados: tabla de hechos externos (2026-12-30, F0-01 y F0-02).
+  - Cambios a la hoja de ruta: F1-02 y F1-03 pasan a depender también de F1-01 (usan el repositorio SQLite); propuesto al abrir la fase 1, pendiente de confirmación del humano.
+  - Aprendido: el EPG real puede venir vacío o sin coincidencias; Xtream y las credenciales en URL solo se validan con servidor simulado hasta tener cuenta real.
+  - Puerta PF0 cerrada el 2026-12-30 por Kevin: resultado aprobado (F0-01, F0-02, EPG A, Xtream A, listas iptv-org), informe `docs/04-formatos-de-entrada.md` y este cierre. Decisiones D16 a D18 en `docs/01-contexto-y-decisiones.md`.

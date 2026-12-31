@@ -23,6 +23,9 @@ Kevin quiere una app de IPTV para Android y Windows que sea rápida, intuitiva, 
 | D13 | Xtream Codes incluido desde la v1 | 2026-12-30 | Humano |
 | D14 | Versión web (PWA) y LG webOS: fases futuras; web primero y webOS evaluado después | 2026-12-30 | Humano |
 | D15 | Hechos externos (versiones, requisitos, CORS/códecs del proveedor, API Xtream, webOS): por verificar con fuente y fecha antes de darlos por ciertos | 2026-12-30 | Arquitecto |
+| D16 | EPG: opción A. La app acepta cualquier XMLTV por URL o archivo y muestra "Sin programación" cuando un canal no tiene coincidencia; la cobertura depende de la fuente que cargue el usuario | 2026-12-30 | Humano |
+| D17 | Xtream Codes: opción A. F1-03 se implementa contra la API estándar y se ajusta cuando el humano consiga una cuenta real; sin cuenta, los endpoints quedan "no verificados" | 2026-12-30 | Humano |
+| D18 | Datos de desarrollo: listas públicas de iptv-org `cl.m3u` y `spa.m3u`; los huecos que no cubren (credenciales en URL, `#EXTGRP`, Xtream) se cubren con pruebas sintéticas en la fase 1. Listas y cuentas reales se prueban en local y no entran al repositorio | 2026-12-30 | Humano |
 
 ## Glosario
 

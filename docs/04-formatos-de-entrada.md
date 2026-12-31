@@ -20,7 +20,7 @@ Fuente: iptv-org (`https://iptv-org.github.io/iptv/`), pública, sin credenciale
 
 - Atributos de `#EXTINF` observados: `tvg-id` (formato `Canal.pais@Feed`, por ejemplo `13C.cl@SD`), `tvg-logo` (URL de imagen) y `group-title` (categoría; puede traer `;`, por ejemplo `Animation;Kids`). El nombre va tras la coma, con calidad entre paréntesis y marcas como `[Not 24/7]`.
 - Cabeceras por stream: `http-referrer` y `http-user-agent` pueden venir como atributo de `#EXTINF` o como línea `#EXTVLCOPT:clave=valor` antes de la URL. El lector debe guardarlas y pasarlas al reproductor.
-- Reglas para el lector M3U: aceptar `#EXTM3U` con o sin atributos; ignorar líneas desconocidas; asociar a cada `#EXTINF` la primera línea que no empiece por `#`; descartar entradas sin URL; no exigir extensión `.m3u8`; conservar el nombre tal cual; grupo vacío se guarda como "Sin grupo".
+- Reglas para el lector M3U: aceptar `#EXTM3U` con o sin atributos; ignorar líneas desconocidas; asociar a cada `#EXTINF` la primera línea que no empiece por `#`; descartar entradas sin URL; no exigir extensión `.m3u8`; si `group-title` trae `;`, tomar el primer segmento no vacío; si falta `group-title`, usar `#EXTGRP`; conservar el nombre tal cual; conservar la URL tal cual (puede traer credenciales; nunca se escribe en registros ni errores); grupo vacío se guarda como "Sin grupo".
 - Muestra de los 10 primeros streams de `cl.m3u` (medición 2026-12-30, dato volátil): 10/10 responden 200; CORS en 9/10 en la primera medición y 10/10 en la segunda, minutos después; 9/10 son HLS master con H.264 (`avc1.*`) y AAC (`mp4a.40.2`), resoluciones de 240p a 1080p.
 - Ejemplo ficticio de entrada M3U:
   ```
@@ -52,3 +52,4 @@ No hay cuenta Xtream real todavía, así que no se inventan formatos. Por verifi
 - EPG: función genérica para cualquier XMLTV; la cobertura depende de la fuente que cargue el usuario. El EPG de kanya no cubre las listas chilenas.
 - Rendimiento: `cl.m3u` (224 canales) para pruebas rápidas; `spa.m3u` (2.445) y una lista sintética de 10.000 para los umbrales; el EPG de 39 MB obliga a parseo en streaming.
 - iptv-org es la fuente de desarrollo y pruebas (pública, sin credenciales, CORS `*`); las listas reales del usuario siguen siendo sensibles (regla 10 de `AGENTS.md`).
+- Las listas públicas no traen credenciales en la URL, `#EXTGRP` ni `#KODIPROP`; esos huecos y Xtream se cubren con pruebas sintéticas en F1-02 y F1-03, y las listas o cuentas reales del humano se probarán en local cuando existan.
