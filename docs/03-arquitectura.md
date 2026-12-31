@@ -4,7 +4,7 @@
 
 - Flutter estable + Dart.
 - Reproductor: `media_kit` (libmpv) en Android y Windows.
-- Almacenamiento local: SQLite (el paquete se elige en F1-01).
+- Almacenamiento local: SQLite con `sqflite` (Android) y `sqflite_common_ffi` (Windows y pruebas).
 - Pruebas: `flutter test`.
 - Sin dependencias nuevas fuera de esta lista sin aprobación (regla 7 de `AGENTS.md`).
 

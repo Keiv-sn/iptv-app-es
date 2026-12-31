@@ -29,7 +29,7 @@ Solo la fase actual tiene archivos de tarea. Las futuras son una línea hasta ce
 |---|---|---|---|
 | [F0-01](tareas/F0-01-entorno-y-proyecto-base.md) | Verificar entorno, instalar herramientas y dejar el proyecto base compilando en Android y Windows | ✅ | — |
 | [F0-02](tareas/F0-02-datos-reales-y-formatos.md) | Inspeccionar M3U, EPG y Xtream reales y fijar los formatos de entrada | ✅ | F0-01 |
-| [F1-01](tareas/F1-01-modelo-de-datos-y-sqlite.md) | Modelo de datos y almacenamiento local SQLite | ⬜ | F0-02 |
+| [F1-01](tareas/F1-01-modelo-de-datos-y-sqlite.md) | Modelo de datos y almacenamiento local SQLite | 🟨 | F0-02 |
 | [F1-02](tareas/F1-02-lector-m3u.md) | Lector de listas M3U (URL y archivo) | ⬜ | F0-02, F1-01 |
 | [F1-03](tareas/F1-03-cliente-xtream-codes.md) | Cliente Xtream Codes (canales en vivo) | ⬜ | F0-02, F1-01 |
 | [F1-04](tareas/F1-04-lector-epg-xmltv.md) | Lector de EPG XMLTV e indexado local | ⬜ | F1-01 |
@@ -59,7 +59,7 @@ Nadie los da por ciertos: se miden y se anotan con fuente y fecha.
 | Versión estable actual de Flutter y requisitos mínimos reales (Android y Windows) | Verificado 2026-12-30 (F0-01): Flutter 3.50.4 estable, Dart 3.14.4, VS Build Tools 2026 18.13.2 aceptado, Android SDK 36.1.0, JDK 21, NDK 28.2.13676358 |
 | Versión de `media_kit` y compatibilidad con Flutter actual; soporte de HLS y MPEG-TS | F2-01 |
 | Herramientas de build de Windows (VS Build Tools con C++) y de Android (SDK y JDK) | Verificado 2026-12-30 (F0-01): `flutter doctor -v` sin issues; APK debug y exe Windows compilados |
-| Paquete SQLite disponible y compatible con Flutter actual en Android, Windows y pruebas | F1-01 |
+| Paquete SQLite disponible y compatible con Flutter actual en Android, Windows y pruebas | Verificado 2026-12-30 (F1-01): `sqflite` 2.4.8 + `sqflite_common_ffi` 2.4.8 (`sqlite3` 3.9.5); pruebas en Windows con FFI en verde; Android usará `sqflite` (pendiente de probar en emulador en F1-02) |
 | Formato real de la lista M3U del proveedor (variantes, grupos, atributos, URLs de streams) | Verificado 2026-12-30 (F0-02) con iptv-org: `cl.m3u` 224 canales y `spa.m3u` 2.445; HLS `.m3u8` en su mayoría, algunas URLs sin extensión, `.mpd`, `.flv`, `.php`; cabeceras `http-referrer` y `http-user-agent`; CORS `*` en las listas. Detalle en `docs/04-formatos-de-entrada.md` |
 | Formato real del EPG XMLTV (tamaño, compresión, husos horarios, canales sin mapear) | Verificado 2026-12-30 (F0-02): guía de `spa.m3u` (epg.kanya.io) gzip 4,7 MB → XML 39,1 MB, 1.401 canales, 63.027 programas, fechas `+0000`; cubre 0/224 de `cl.m3u` y 43/2.445 de `spa.m3u`; sin CORS. `guides.json` de iptv-org existe; XML por sitio sin localizar |
 | API real de Xtream Codes (endpoints, campos, autenticación, límites) | Sin cuenta real aún: no verificado. Decisión D17: F1-03 se implementa contra la API estándar con servidor simulado y se verifica cuando haya cuenta real |
@@ -74,7 +74,8 @@ Las decisiones (con fecha y autor) viven en `docs/01-contexto-y-decisiones.md`; 
 ## Pendientes del humano
 
 - Definir el `applicationId` definitivo (propuesta: `io.github.keivsn.iptvapp`; hoy es el provisional `com.example.iptv_app`) antes de la release (F4-02).
-- Aprobar el plan de F1-01 y la dependencia SQLite que se proponga en `PLAN-DE-TAREA.md` (regla 7 de `AGENTS.md`).
+- Confirmar si se mantiene el cambio de dependencias de F1-02 y F1-03 (ahora dependen también de F1-01).
+- Revisar F1-01 cuando el revisor independiente dé su veredicto y dar el visto bueno para pasarla a ✅.
 - Cuando exista una cuenta Xtream Codes real, pasarla en local para verificar F1-03 sin subirla al repositorio.
 - Cuando existan listas M3U o EPG reales del usuario, probarlas en local en F1-02 y F1-04 sin subirlas al repositorio.
 
@@ -95,3 +96,4 @@ Las decisiones (con fecha y autor) viven en `docs/01-contexto-y-decisiones.md`; 
   - Aprendido: el EPG real puede venir vacío o sin coincidencias; Xtream y las credenciales en URL solo se validan con servidor simulado hasta tener cuenta real.
   - Puerta PF0 cerrada el 2026-12-30 por Kevin: resultado aprobado (F0-01, F0-02, EPG A, Xtream A, listas iptv-org), informe `docs/04-formatos-de-entrada.md` y este cierre. Decisiones D16 a D18 en `docs/01-contexto-y-decisiones.md`.
 - **2026-12-30 · Limpieza del repositorio (constructor).** A pedido del humano, `Core Directives/` salió de Git y se purgó del historial (queda solo en local, en `.gitignore`), y se eliminaron las ramas ya fusionadas. Revisión de archivos versionados e historial: sin credenciales, IPs ni listas privadas; los ejemplos usan dominios `.invalid`. Se reescribió el historial y se force-push a `main` (el repositorio de GitHub es público).
+- **2026-12-30 · F1-01 (constructor).** Opción A aprobada por el humano: `sqflite` 2.4.8 + `sqflite_common_ffi` 2.4.8, anotada en `docs/03-arquitectura.md`. Modelos puros en `lib/dominio/` (`Fuente`, `Grupo`, `Canal`, `CanalEpg`, `Programa`, `Favorito`, `Ajuste`), normalización de texto y contratos de repositorio; implementación SQLite en `lib/datos/` con claves foráneas activas, unicidad, índices y columna `nombre_normalizado`, upsert EPG sin borrar programas y lotes en transacción. TDD: rojo por ausencia de clases y métodos → verde con 17 pruebas nuevas (19 en total) y `flutter analyze` sin issues. Medición en Windows: 10.000 canales en 337–557 ms y 10.000 programas EPG en 128–247 ms (inserción por lotes en memoria). Rama `f1-01-modelo-de-datos-y-sqlite`. En revisión.
