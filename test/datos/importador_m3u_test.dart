@@ -33,9 +33,7 @@ void main() {
     TipoFuente tipo = TipoFuente.m3uArchivo,
     String? url,
   }) {
-    return fuentes.guardarFuente(
-      Fuente(nombre: nombre, tipo: tipo, url: url),
-    );
+    return fuentes.guardarFuente(Fuente(nombre: nombre, tipo: tipo, url: url));
   }
 
   String listaMasiva(int cantidad) {
@@ -75,10 +73,7 @@ void main() {
         'http://usuario-ficticio:clave-ficticia@'
         'stream.ejemplo.invalid:8080/live/cuatro.php?token=abc%20def\n';
 
-    final resultado = await importador.importarDesdeTexto(
-      fuenteId,
-      contenido,
-    );
+    final resultado = await importador.importarDesdeTexto(fuenteId, contenido);
 
     expect(resultado.fuenteId, fuenteId);
     expect(resultado.xTvgUrl, 'https://epg.ejemplo.invalid/guia.xml.gz');
@@ -87,10 +82,12 @@ void main() {
     expect(await canales.contarCanales(fuenteId), 4);
 
     final grupos = await canales.listarGrupos(fuenteId);
-    expect(
-      grupos.map((grupo) => grupo.nombre).toSet(),
-      {'General', 'Kids', 'Sin grupo', 'Deportes'},
-    );
+    expect(grupos.map((grupo) => grupo.nombre).toSet(), {
+      'General',
+      'Kids',
+      'Sin grupo',
+      'Deportes',
+    });
     final nombrePorGrupoId = {
       for (final grupo in grupos) grupo.id!: grupo.nombre,
     };
@@ -143,10 +140,7 @@ void main() {
         'Canal repetido\n'
         'https://stream.ejemplo.invalid/live/repetido\n';
 
-    final resultado = await importador.importarDesdeTexto(
-      fuenteId,
-      contenido,
-    );
+    final resultado = await importador.importarDesdeTexto(fuenteId, contenido);
 
     expect(resultado.gruposGuardados, 1);
     expect(resultado.canalesGuardados, 2);
@@ -181,9 +175,7 @@ void main() {
         await temporal.delete(recursive: true);
       }
     });
-    final archivo = File(
-      '${temporal.path}${Platform.pathSeparator}lista.m3u',
-    );
+    final archivo = File('${temporal.path}${Platform.pathSeparator}lista.m3u');
     await archivo.writeAsBytes([
       0xEF,
       0xBB,
@@ -256,26 +248,29 @@ void main() {
     expect(guardado.url, 'https://stream.ejemplo.invalid/live/http');
   });
 
-  test('parsea 10.000 canales en otro isolate sin bloquear el principal', () async {
-    final contenido = listaMasiva(10000);
-    var latidos = 0;
-    final temporizador = Timer.periodic(const Duration(milliseconds: 1), (_) {
-      latidos++;
-    });
-    final cronometro = Stopwatch()..start();
+  test(
+    'parsea 10.000 canales en otro isolate sin bloquear el principal',
+    () async {
+      final contenido = listaMasiva(10000);
+      var latidos = 0;
+      final temporizador = Timer.periodic(const Duration(milliseconds: 1), (_) {
+        latidos++;
+      });
+      final cronometro = Stopwatch()..start();
 
-    final lista = await parsearM3uEnAislado(contenido);
+      final lista = await parsearM3uEnAislado(contenido);
 
-    cronometro.stop();
-    temporizador.cancel();
-    debugPrint(
-      'Parseo aislado de 10.000 canales: '
-      '${cronometro.elapsedMilliseconds} ms, $latidos latidos',
-    );
-    expect(lista.canales, hasLength(10000));
-    expect(lista.xTvgUrl, 'https://epg.ejemplo.invalid/guia.xml.gz');
-    expect(latidos, greaterThan(0));
-  });
+      cronometro.stop();
+      temporizador.cancel();
+      debugPrint(
+        'Parseo aislado de 10.000 canales: '
+        '${cronometro.elapsedMilliseconds} ms, $latidos latidos',
+      );
+      expect(lista.canales, hasLength(10000));
+      expect(lista.xTvgUrl, 'https://epg.ejemplo.invalid/guia.xml.gz');
+      expect(latidos, greaterThan(0));
+    },
+  );
 
   test('importa 10.000 canales con conteos correctos y sin bloquear el hilo principal', () async {
     final fuenteId = await crearFuente(nombre: 'Lista masiva');
@@ -286,10 +281,7 @@ void main() {
     });
     final cronometro = Stopwatch()..start();
 
-    final resultado = await importador.importarDesdeTexto(
-      fuenteId,
-      contenido,
-    );
+    final resultado = await importador.importarDesdeTexto(fuenteId, contenido);
 
     cronometro.stop();
     temporizador.cancel();
@@ -309,7 +301,10 @@ void main() {
       fuenteId: fuenteId,
       limite: 1,
     );
-    expect(muestra.single.url, 'https://stream.ejemplo.invalid/live/10000.m3u8');
+    expect(
+      muestra.single.url,
+      'https://stream.ejemplo.invalid/live/10000.m3u8',
+    );
     expect(muestra.single.idOrigen, '10000');
   });
 }

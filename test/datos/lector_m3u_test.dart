@@ -115,15 +115,9 @@ void main() {
 
       final canales = parsearM3u(contenido).canales;
 
-      expect(
-        canales[0].httpReferrer,
-        'https://referrer.ejemplo.invalid/attr',
-      );
+      expect(canales[0].httpReferrer, 'https://referrer.ejemplo.invalid/attr');
       expect(canales[0].httpUserAgent, 'AgenteAttr/1.0');
-      expect(
-        canales[1].httpReferrer,
-        'https://referrer.ejemplo.invalid/vlc',
-      );
+      expect(canales[1].httpReferrer, 'https://referrer.ejemplo.invalid/vlc');
       expect(canales[1].httpUserAgent, 'Agente VLC/2.0');
       expect(canales[2].httpReferrer, isNull);
       expect(canales[2].httpUserAgent, isNull);
@@ -131,33 +125,36 @@ void main() {
       expect(canales[3].httpUserAgent, isNull);
     });
 
-    test('ignora KODIPROP, lineas desconocidas y descarta entradas sin URL', () {
-      const contenido =
-          '#EXTM3U\n'
-          'https://stream.ejemplo.invalid/huerfana\n'
-          '#EXTINF:-1 tvg-id="Canal.cl" group-title="General",'
-          'Canal con basura\n'
-          '#KODIPROP:inputstream.adaptive.manifest_type=mpd\n'
-          '#EXTVLCOPT:network-caching=500\n'
-          '# linea desconocida\n'
-          '#EXT-X-PROGRAM-DATE-TIME:2026-12-30T12:00:00Z\n'
-          'https://stream.ejemplo.invalid/live/canal.mpd\n'
-          '#EXTINF:-1,Entrada sin url\n'
-          '#EXTINF:-1,Otra entrada sin url\n'
-          '#EXTINF:-1,Entrada final\n'
-          'https://stream.ejemplo.invalid/live/final\n'
-          '#EXTINF:-1,Entrada colgada al final\n';
+    test(
+      'ignora KODIPROP, lineas desconocidas y descarta entradas sin URL',
+      () {
+        const contenido =
+            '#EXTM3U\n'
+            'https://stream.ejemplo.invalid/huerfana\n'
+            '#EXTINF:-1 tvg-id="Canal.cl" group-title="General",'
+            'Canal con basura\n'
+            '#KODIPROP:inputstream.adaptive.manifest_type=mpd\n'
+            '#EXTVLCOPT:network-caching=500\n'
+            '# linea desconocida\n'
+            '#EXT-X-PROGRAM-DATE-TIME:2026-12-30T12:00:00Z\n'
+            'https://stream.ejemplo.invalid/live/canal.mpd\n'
+            '#EXTINF:-1,Entrada sin url\n'
+            '#EXTINF:-1,Otra entrada sin url\n'
+            '#EXTINF:-1,Entrada final\n'
+            'https://stream.ejemplo.invalid/live/final\n'
+            '#EXTINF:-1,Entrada colgada al final\n';
 
-      final canales = parsearM3u(contenido).canales;
+        final canales = parsearM3u(contenido).canales;
 
-      expect(canales, hasLength(2));
-      expect(canales[0].nombre, 'Canal con basura');
-      expect(canales[0].url, 'https://stream.ejemplo.invalid/live/canal.mpd');
-      expect(canales[0].idOrigen, '1');
-      expect(canales[1].nombre, 'Entrada final');
-      expect(canales[1].url, 'https://stream.ejemplo.invalid/live/final');
-      expect(canales[1].idOrigen, '4');
-    });
+        expect(canales, hasLength(2));
+        expect(canales[0].nombre, 'Canal con basura');
+        expect(canales[0].url, 'https://stream.ejemplo.invalid/live/canal.mpd');
+        expect(canales[0].idOrigen, '1');
+        expect(canales[1].nombre, 'Entrada final');
+        expect(canales[1].url, 'https://stream.ejemplo.invalid/live/final');
+        expect(canales[1].idOrigen, '4');
+      },
+    );
 
     test('conserva URLs tal cual, con credenciales y sin extension', () {
       const urlCredenciales =

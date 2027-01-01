@@ -34,9 +34,7 @@ void main() {
   });
 
   test('lee un archivo local con BOM, CRLF y bytes invalidos', () async {
-    final archivo = File(
-      '${temporal.path}${Platform.pathSeparator}lista.m3u',
-    );
+    final archivo = File('${temporal.path}${Platform.pathSeparator}lista.m3u');
     await archivo.writeAsBytes([
       0xEF,
       0xBB,
@@ -67,12 +65,7 @@ void main() {
     addTearDown(() => servidor.close(force: true));
     servidor.listen((solicitud) async {
       expect(solicitud.uri.path, '/lista.m3u');
-      solicitud.response.add([
-        0xEF,
-        0xBB,
-        0xBF,
-        ...utf8.encode(contenido),
-      ]);
+      solicitud.response.add([0xEF, 0xBB, 0xBF, ...utf8.encode(contenido)]);
       await solicitud.response.close();
     });
     final url = Uri(
@@ -138,10 +131,7 @@ void main() {
 
     Object? error;
     try {
-      await descargarM3u(
-        url,
-        tiempoEspera: const Duration(milliseconds: 80),
-      );
+      await descargarM3u(url, tiempoEspera: const Duration(milliseconds: 80));
     } catch (capturado) {
       error = capturado;
     }

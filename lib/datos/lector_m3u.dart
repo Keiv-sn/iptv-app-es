@@ -126,7 +126,9 @@ Future<ListaM3u> parsearM3uEnAislado(String contenido) {
 _PendienteM3u _parsearExtinf(String linea, int ordinal) {
   final cuerpo = linea.length > 7 && linea[7] == ':' ? linea.substring(8) : '';
   final separador = _primerComaLibre(cuerpo);
-  final parteAtributos = separador >= 0 ? cuerpo.substring(0, separador) : cuerpo;
+  final parteAtributos = separador >= 0
+      ? cuerpo.substring(0, separador)
+      : cuerpo;
   final nombre = separador >= 0 ? cuerpo.substring(separador + 1).trim() : '';
   final atributos = _leerAtributos(parteAtributos);
   return _PendienteM3u(
