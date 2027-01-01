@@ -46,6 +46,12 @@ Future<String> descargarM3u(
   Uri url, {
   Duration tiempoEspera = tiempoEsperaDescargaM3u,
 }) async {
+  if (url.scheme != 'http' && url.scheme != 'https') {
+    throw const ErrorM3u('La URL de la lista M3U debe usar HTTP o HTTPS.');
+  }
+  if (url.host.isEmpty) {
+    throw const ErrorM3u('La URL de la lista M3U no tiene un servidor válido.');
+  }
   final cliente = HttpClient()..connectionTimeout = tiempoEspera;
   try {
     final bytes = await _descargarBytes(cliente, url).timeout(tiempoEspera);
@@ -60,6 +66,9 @@ Future<String> descargarM3u(
     throw const ErrorM3u(
       'No se pudo conectar con el servidor de la lista M3U.',
     );
+  } on ArgumentError {
+    // HttpClient lanza ArgumentError con la URI completa; nunca se propaga.
+    throw const ErrorM3u('La URL de la lista M3U no es válida.');
   } on Exception {
     // Cualquier otro fallo de red o de la URL se informa sin exponerla.
     throw const ErrorM3u('No se pudo descargar la lista M3U.');
