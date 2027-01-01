@@ -144,4 +144,47 @@ void main() {
     expect(mensaje, isNot(contains('secreto-ficticio')));
     expect(mensaje, isNot(contains(servidor.address.address)));
   });
+
+  test('rechaza un esquema no HTTP sin exponer URL ni credenciales', () async {
+    final url = Uri.parse(
+      'ftp://usuario-ficticio:clave-ficticia@'
+      'servidor.ejemplo.invalid/lista-secreta.m3u?token=secreto-ficticio',
+    );
+
+    Object? error;
+    try {
+      await descargarM3u(url, tiempoEspera: const Duration(seconds: 1));
+    } catch (capturado) {
+      error = capturado;
+    }
+
+    expect(error, isA<ErrorM3u>());
+    final mensaje = error.toString();
+    expect(mensaje, isNot(contains('usuario-ficticio')));
+    expect(mensaje, isNot(contains('clave-ficticia')));
+    expect(mensaje, isNot(contains('servidor.ejemplo.invalid')));
+    expect(mensaje, isNot(contains('lista-secreta.m3u')));
+    expect(mensaje, isNot(contains('secreto-ficticio')));
+  });
+
+  test('rechaza una URL HTTP sin host sin exponer credenciales', () async {
+    final url = Uri(
+      scheme: 'http',
+      userInfo: 'usuario-ficticio:clave-ficticia',
+      path: '/lista-secreta.m3u',
+    );
+
+    Object? error;
+    try {
+      await descargarM3u(url, tiempoEspera: const Duration(seconds: 1));
+    } catch (capturado) {
+      error = capturado;
+    }
+
+    expect(error, isA<ErrorM3u>());
+    final mensaje = error.toString();
+    expect(mensaje, isNot(contains('usuario-ficticio')));
+    expect(mensaje, isNot(contains('clave-ficticia')));
+    expect(mensaje, isNot(contains('lista-secreta.m3u')));
+  });
 }
