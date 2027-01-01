@@ -30,7 +30,7 @@ Solo la fase actual tiene archivos de tarea. Las futuras son una línea hasta ce
 | [F0-01](tareas/F0-01-entorno-y-proyecto-base.md) | Verificar entorno, instalar herramientas y dejar el proyecto base compilando en Android y Windows | ✅ | — |
 | [F0-02](tareas/F0-02-datos-reales-y-formatos.md) | Inspeccionar M3U, EPG y Xtream reales y fijar los formatos de entrada | ✅ | F0-01 |
 | [F1-01](tareas/F1-01-modelo-de-datos-y-sqlite.md) | Modelo de datos y almacenamiento local SQLite | ✅ | F0-02 |
-| [F1-02](tareas/F1-02-lector-m3u.md) | Lector de listas M3U (URL y archivo) | ⬜ | F0-02, F1-01 |
+| [F1-02](tareas/F1-02-lector-m3u.md) | Lector de listas M3U (URL y archivo) | 🟦 | F0-02, F1-01 |
 | [F1-03](tareas/F1-03-cliente-xtream-codes.md) | Cliente Xtream Codes (canales en vivo) | ⬜ | F0-02, F1-01 |
 | [F1-04](tareas/F1-04-lector-epg-xmltv.md) | Lector de EPG XMLTV e indexado local | ⬜ | F1-01 |
 | [F1-05](tareas/F1-05-favoritos-y-busqueda.md) | Favoritos y búsqueda sobre la base local | ⬜ | F1-01 |
@@ -74,7 +74,6 @@ Las decisiones (con fecha y autor) viven en `docs/01-contexto-y-decisiones.md`; 
 ## Pendientes del humano
 
 - Definir el `applicationId` definitivo (propuesta: `io.github.keivsn.iptvapp`; el humano aprobó mantener `com.example.iptv_app` como provisional) antes de la release (F4-02).
-- Confirmar si se mantiene el cambio de dependencias de F1-02 y F1-03 (ahora dependen también de F1-01).
 - Cuando exista una cuenta Xtream Codes real, pasarla en local para verificar F1-03 sin subirla al repositorio.
 - Cuando existan listas M3U o EPG reales del usuario, probarlas en local en F1-02 y F1-04 sin subirlas al repositorio.
 
@@ -99,3 +98,4 @@ Las decisiones (con fecha y autor) viven en `docs/01-contexto-y-decisiones.md`; 
 - **2026-12-30 · F1-01 (revisión independiente, primera vuelta).** Veredicto inicial: **DEVOLVER**. Bloqueante: los UPSERT `ON CONFLICT ... DO UPDATE` exigían SQLite 3.24+, no disponible en Android 8-10 (API 26-29), donde `sqflite` usa el SQLite del dispositivo. Menores: el índice no acelera la búsqueda con `instr`, faltaba prueba de atomicidad de lote y `listarCanales` no pagina. Corregido en `52a1047`: `guardarCanalesEpg` y `guardarProgramas` usan `INSERT OR IGNORE` + `UPDATE` (compatible con SQLite 3.18, sin borrar filas ni disparar la cascada), se agregó la prueba de rollback de lote (20 pruebas en verde) y se documentó que listas grandes usan `buscarCanales`; la medición de búsqueda y la paginación de interfaz quedan para F1-05/F3. Reenviada a revisión.
 - **2026-12-30 · F1-01 (revisor independiente, re-revisión).** Veredicto final: **APROBAR**. `flutter analyze` sin issues y `flutter test` con 20 pruebas en verde; medición de la prueba masiva: 10.000 canales en 449 ms y 10.000 programas EPG en 353 ms. Sin hallazgos bloqueantes ni importantes; quedan dos menores para después: el índice de nombre no acelera `instr` (medir y ajustar búsqueda en F1-05) y `listarCanales` no pagina (el contrato remite a `buscarCanales`). La prueba en emulador Android API 26 queda para F1-02. Pendiente: visto bueno del humano para pasar F1-01 a ✅.
 - **2027-01-01 · F1-01 aprobada por el humano.** Kevin dio el visto bueno el 2027-01-01: F1-01 pasa a ✅ y la rama `f1-01-modelo-de-datos-y-sqlite` se fusiona a `main`. El `applicationId` sigue provisional (`com.example.iptv_app`) hasta F4-02. Sobre la caché del commit viejo en GitHub, el humano indicó que basta con haber quitado `Core Directives/`; no se hacen más cambios de visibilidad.
+- **2027-01-01 · F1-02 (constructor).** Plan aprobado por el humano (duplicados se conservan; en cabeceras repetidas gana `#EXTVLCOPT`). El humano confirmó mantener el mapa de dependencias actual (F1-02 y F1-03 dependen también de F1-01). Rama `f1-02-lector-m3u` abierta desde `main` (`d809983`).
