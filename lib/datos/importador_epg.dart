@@ -14,7 +14,12 @@ class ResultadoImportacionEpg {
     required this.guiaTruncada,
   });
 
+  /// Elementos de canal procesados y enviados al repositorio por lotes.
+  /// Puede incluir actualizaciones sobre un mismo id.
   final int canalesGuardados;
+
+  /// Elementos de programa procesados y enviados al repositorio por lotes.
+  /// Puede incluir actualizaciones sobre un mismo `(canal, inicio)`.
   final int programasGuardados;
 
   /// Verdadero si el XML termino mal formado o incompleto.
@@ -24,9 +29,9 @@ class ResultadoImportacionEpg {
 /// Lee una guía XMLTV en segundo plano y la guarda por lotes en SQLite.
 ///
 /// Reemplaza la guía anterior: la elimina antes de guardar el primer lote o
-/// al completar una guía válida vacía. Si la importación falla antes de
-/// guardar datos, la guía anterior se conserva; si falla a mitad, puede quedar
-/// una guía parcial.
+/// al completar una guía válida vacía (no truncada). Si la importación falla o
+/// queda truncada antes de leer algún elemento completo, la guía anterior se
+/// conserva; si falla a mitad, puede quedar una guía parcial.
 class ImportadorEpg {
   const ImportadorEpg(this._epg, {this.tamanoLote = 500})
     : assert(tamanoLote > 0);
@@ -142,15 +147,18 @@ class ImportadorEpg {
         return;
       }
       if (tipo == 'listo') {
-        if (!await limpiarGuia()) {
-          return;
+        final truncada = mensaje['truncada'] == true;
+        if (!guiaLimpiada && !truncada) {
+          if (!await limpiarGuia()) {
+            return;
+          }
         }
         if (!completer.isCompleted) {
           completer.complete(
             ResultadoImportacionEpg(
               canalesGuardados: canalesGuardados,
               programasGuardados: programasGuardados,
-              guiaTruncada: mensaje['truncada'] == true,
+              guiaTruncada: truncada,
             ),
           );
         }

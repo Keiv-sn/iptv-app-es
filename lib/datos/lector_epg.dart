@@ -127,6 +127,9 @@ class LectorEpg {
     } on IOException {
       throw const ErrorEpg('No se pudo leer la guía EPG.');
     }
+    if (!analizador.tieneRaizTv) {
+      throw const ErrorEpg('La guía EPG no tiene un formato válido.');
+    }
     await analizador.vaciar();
     return analizador.resultado;
   }
@@ -265,6 +268,7 @@ class _AnalizadorEpg {
   int _canalesLeidos = 0;
   int _programasLeidos = 0;
   bool _truncada = false;
+  bool _tieneRaizTv = false;
 
   bool _enCanal = false;
   bool _enPrograma = false;
@@ -280,6 +284,8 @@ class _AnalizadorEpg {
     _truncada = true;
   }
 
+  bool get tieneRaizTv => _tieneRaizTv;
+
   ResultadoLecturaEpg get resultado => ResultadoLecturaEpg(
     canalesLeidos: _canalesLeidos,
     programasLeidos: _programasLeidos,
@@ -289,9 +295,20 @@ class _AnalizadorEpg {
   Future<void> procesar(XmlEvent evento) async {
     if (evento is XmlStartElementEvent) {
       final profundidad = _profundidad + 1;
-      if (evento.name == 'channel' && !_enCanal && !_enPrograma) {
+      if (_profundidad == 0 && evento.name == 'tv') {
+        _tieneRaizTv = true;
+      }
+      if (_tieneRaizTv &&
+          _profundidad == 1 &&
+          evento.name == 'channel' &&
+          !_enCanal &&
+          !_enPrograma) {
         await _iniciarCanal(evento, profundidad);
-      } else if (evento.name == 'programme' && !_enCanal && !_enPrograma) {
+      } else if (_tieneRaizTv &&
+          _profundidad == 1 &&
+          evento.name == 'programme' &&
+          !_enCanal &&
+          !_enPrograma) {
         await _iniciarPrograma(evento, profundidad);
       } else if (_enCanal) {
         await _procesarHijoDeCanal(evento, profundidad);
