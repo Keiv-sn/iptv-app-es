@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iptv_app/datos/base_datos.dart';
+import 'package:iptv_app/datos/guia_epg.dart';
 import 'package:iptv_app/datos/repositorios_sqlite.dart';
 import 'package:iptv_app/dominio/modelos.dart';
-import 'package:iptv_app/dominio/repositorios.dart';
-import 'package:iptv_app/datos/guia_epg.dart';
 import 'package:sqflite/sqflite.dart' show Database;
 
 void main() {
