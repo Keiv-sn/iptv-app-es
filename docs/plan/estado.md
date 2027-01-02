@@ -4,7 +4,7 @@
 > Documento vivo. Los agentes agregan notas; el humano aprueba. Una tarea solo pasa a **Hecha** con el visto bueno del revisor y del humano.
 > Estados: ⬜ Pendiente · 🟦 En curso · 🟨 En revisión · ✅ Hecha · ⛔ Bloqueada
 
-**Última actualización:** 2027-01-01 · **Fase actual:** 1 (Datos y almacenamiento)
+**Última actualización:** 2027-01-02 · **Fase actual:** 1 (Datos y almacenamiento)
 
 ## Puertas
 
@@ -31,7 +31,7 @@ Solo la fase actual tiene archivos de tarea. Las futuras son una línea hasta ce
 | [F0-02](tareas/F0-02-datos-reales-y-formatos.md) | Inspeccionar M3U, EPG y Xtream reales y fijar los formatos de entrada | ✅ | F0-01 |
 | [F1-01](tareas/F1-01-modelo-de-datos-y-sqlite.md) | Modelo de datos y almacenamiento local SQLite | ✅ | F0-02 |
 | [F1-02](tareas/F1-02-lector-m3u.md) | Lector de listas M3U (URL y archivo) | ✅ | F0-02, F1-01 |
-| [F1-03](tareas/F1-03-cliente-xtream-codes.md) | Cliente Xtream Codes (canales en vivo) | ⬜ | F0-02, F1-01 |
+| [F1-03](tareas/F1-03-cliente-xtream-codes.md) | Cliente Xtream Codes (canales en vivo) | 🟦 | F0-02, F1-01 |
 | [F1-04](tareas/F1-04-lector-epg-xmltv.md) | Lector de EPG XMLTV e indexado local | ⬜ | F1-01 |
 | [F1-05](tareas/F1-05-favoritos-y-busqueda.md) | Favoritos y búsqueda sobre la base local | ⬜ | F1-01 |
 | F2-01 | Interfaz Reproductor + implementación media_kit | ⬜ | F1-02, F1-03, F1-05 |
@@ -103,3 +103,4 @@ Las decisiones (con fecha y autor) viven en `docs/01-contexto-y-decisiones.md`; 
 - **2027-01-01 · F1-02 (revisión independiente, primera vuelta).** Veredicto inicial: **DEVOLVER**. Bloqueante: `HttpClient.getUrl` lanza `ArgumentError` (que no hereda de `Exception`) con la URI completa cuando el esquema no es HTTP/HTTPS o falta el host, y el descargador no lo capturaba; una URL con credenciales podía quedar expuesta inyectada en el mensaje de error. Corregido en `cff2fb6`: validación previa de esquema HTTP/HTTPS y host no vacío, captura defensiva de `ArgumentError` como `ErrorM3u` genérico y dos pruebas nuevas (44 en total, `flutter analyze` sin issues y `flutter test` en verde). Menores para después: importación no atómica y no reimportable (resolver en F3-01 al gestionar listas), pico de memoria por materializar la lista y guardar en un solo lote (trocear en tarea posterior) y prueba de no bloqueo con umbral más estricto. Reenviada a revisión.
 - **2027-01-01 · F1-02 (revisor independiente, re-revisión).** Veredicto final: **APROBAR**. El bloqueante quedó corregido y verificado; sin bloqueantes ni importantes nuevos. `flutter analyze` sin issues, `flutter test` con 44 pruebas en verde, `verificar_plan.py --estricto` OK (0 errores, 0 avisos) y árbol limpio. Se mantienen los tres menores anotados para tareas posteriores. Pendiente: visto bueno del humano para pasar F1-02 a ✅ y fusionar la rama `f1-02-lector-m3u`.
 - **2027-01-01 · F1-02 aprobada por el humano.** Kevin dio el visto bueno el 2027-01-01: F1-02 pasa a ✅ y la rama `f1-02-lector-m3u` se fusiona a `main`. Los tres menores (importación no atómica/no reimportable en F3-01, pico de memoria por lote único y umbral más estricto de no bloqueo) quedan anotados para tareas posteriores. Siguen pendientes la prueba de ejecución en Android API 26 (solo hay emulador API 36.1) y las listas reales del usuario cuando existan.
+- **2027-01-02 · F1-03 (constructor).** Plan aprobado por el humano con énfasis en la seguridad del usuario: se guardan todas las categorías válidas como grupos (deduplicadas por nombre), los canales sin categoría o con categoría desconocida van a `"Sin grupo"`, la URL de reproducción es `/live/usuario/clave/id` sin extensión por defecto (extensión configurable) y se acepta `auth` verdadero (`1`, `true`, `"1"`). Refuerzo de seguridad: solo HTTP/HTTPS sin credenciales embebidas ni ruta/consulta/fragmento, sin redirecciones automáticas, URLs armadas con `Uri` y segmentos codificados, errores estáticos `ErrorXtream` sin URL/credenciales/cuerpo de respuesta ni logs. Rama `f1-03-cliente-xtream-codes` abierta desde `main` (`b079436`). En curso.
