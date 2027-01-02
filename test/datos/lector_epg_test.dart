@@ -249,6 +249,32 @@ void main() {
   });
 
   test(
+    'rechaza un flujo vacio o con raiz ajena a tv sin entregar lotes',
+    () async {
+      for (final contenido in <String>[
+        '',
+        '<html><body>error ficticio</body></html>',
+        '<html><channel id="c1"><display-name>No es XMLTV</display-name>'
+            '</channel></html>',
+      ]) {
+        final lotes = <LoteEpg>[];
+        try {
+          await LectorEpg().leerFlujo(
+            Stream.value(utf8.encode(contenido)),
+            alLote: lotes.add,
+          );
+          fail('Debio lanzar ErrorEpg');
+        } on ErrorEpg catch (error) {
+          expect(error.mensaje, 'La guía EPG no tiene un formato válido.');
+          expect(error.toString(), isNot(contains('No es XMLTV')));
+          expect(error.toString(), isNot(contains('error ficticio')));
+        }
+        expect(lotes, isEmpty);
+      }
+    },
+  );
+
+  test(
     'lee archivos locales planos y gzip y sanea el error de archivo faltante',
     () async {
       final temporal = await Directory.systemTemp.createTemp(

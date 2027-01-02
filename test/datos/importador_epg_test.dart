@@ -301,6 +301,32 @@ void main() {
     );
   });
 
+  test(
+    'una guia truncada sin elementos completos conserva la anterior',
+    () async {
+      await guardarGuiaVieja();
+      const xmlCortado = '''<tv>
+<programme start="20261230120000 +0000" stop="20261230130000 +0000" channel="c1"><title>Cortado</title>
+''';
+      final archivo = await archivoXml('cortado.xml', xmlCortado);
+
+      final resultado = await importador.importarDesdeArchivo(archivo.path);
+
+      expect(resultado.canalesGuardados, 0);
+      expect(resultado.programasGuardados, 0);
+      expect(resultado.guiaTruncada, isTrue);
+      expect(await repositorio.contarProgramas(), 1);
+      expect(
+        (await repositorio.obtenerProgramaActual(
+          'canal-viejo',
+          ahora: DateTime.utc(2026, 1, 1, 10, 30),
+        ))?.titulo,
+        'Programa viejo',
+      );
+      expect(await db.query('canales_epg'), hasLength(1));
+    },
+  );
+
   test('importa gzip desde una URL local', () async {
     final comprimido = gzip.encode(utf8.encode(_xmlGuia));
     final servidor = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
