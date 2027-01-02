@@ -43,7 +43,13 @@ void main() {
 
     final partes = await descargarEpgUrl<List<int>>(
       url,
-      procesar: (flujo) async => [for (final parte in flujo) ...parte],
+      procesar: (flujo) async {
+        final acumuladas = <int>[];
+        await for (final parte in flujo) {
+          acumuladas.addAll(parte);
+        }
+        return acumuladas;
+      },
       tiempoEspera: const Duration(seconds: 2),
     );
 
