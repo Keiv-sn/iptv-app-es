@@ -116,7 +116,7 @@ void main() {
     db = await abrirBaseDatos(
       '${temporal.path}${Platform.pathSeparator}epg.db',
     );
-    final baseRepositorio = RepositorioEpgSqlite(db!);
+    final baseRepositorio = RepositorioEpgSqlite(db);
     final grabador = _RepositorioEpgGrabador(baseRepositorio);
     final importador = ImportadorEpg(grabador, tamanoLote: 500);
 
