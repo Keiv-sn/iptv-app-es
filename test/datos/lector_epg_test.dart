@@ -275,6 +275,35 @@ void main() {
   );
 
   test(
+    'ignora elementos anidados en desconocidos o fuera de la raiz tv',
+    () async {
+      const xml = '''<tv>
+  <channel id="c1"><display-name>Canal</display-name></channel>
+  <desconocido>
+    <channel id="c2"><display-name>Anidado</display-name></channel>
+    <programme start="20261230120000 +0000" stop="20261230130000 +0000" channel="c1"><title>Anidado</title></programme>
+  </desconocido>
+</tv>
+<otra>
+  <programme start="20261230140000 +0000" stop="20261230150000 +0000" channel="c1"><title>Fuera</title></programme>
+</otra>''';
+      final lotes = <LoteEpg>[];
+      final resultado = await LectorEpg().leerFlujo(
+        Stream.value(utf8.encode(xml)),
+        alLote: lotes.add,
+      );
+
+      expect(resultado.guiaTruncada, isFalse);
+      expect(resultado.canalesLeidos, 1);
+      expect(resultado.programasLeidos, 0);
+      expect(lotes.expand((lote) => lote.canales).map((canal) => canal.id), [
+        'c1',
+      ]);
+      expect(lotes.expand((lote) => lote.programas), isEmpty);
+    },
+  );
+
+  test(
     'lee archivos locales planos y gzip y sanea el error de archivo faltante',
     () async {
       final temporal = await Directory.systemTemp.createTemp(
