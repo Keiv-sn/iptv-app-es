@@ -202,6 +202,27 @@ class Programa {
       Object.hash(id, canalEpgId, titulo, descripcion, inicio, fin);
 }
 
+/// Programación actual y siguiente de un canal en la guía EPG.
+class ProgramacionEpg {
+  const ProgramacionEpg({this.actual, this.siguiente});
+
+  /// Programa en emisión en el instante consultado, si existe.
+  final Programa? actual;
+
+  /// Primer programa que empieza después del instante consultado, si existe.
+  final Programa? siguiente;
+
+  @override
+  bool operator ==(Object other) {
+    return other is ProgramacionEpg &&
+        other.actual == actual &&
+        other.siguiente == siguiente;
+  }
+
+  @override
+  int get hashCode => Object.hash(actual, siguiente);
+}
+
 /// Marca de favorito sobre un canal, con la fecha en que se agendó.
 class Favorito {
   const Favorito({required this.canalId, required this.fechaAlta});

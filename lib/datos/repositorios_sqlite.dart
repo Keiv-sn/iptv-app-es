@@ -325,6 +325,51 @@ class RepositorioEpgSqlite implements RepositorioEpg {
   }
 
   @override
+  Future<Programa?> obtenerProgramaActual(
+    String canalEpgId, {
+    required DateTime ahora,
+  }) async {
+    final ahoraMs = _msUtc(ahora);
+    final filas = await _db.query(
+      'programas',
+      where: 'canal_epg_id = ? AND inicio <= ? AND fin > ?',
+      whereArgs: [canalEpgId, ahoraMs, ahoraMs],
+      orderBy: 'inicio DESC',
+      limit: 1,
+    );
+    if (filas.isEmpty) {
+      return null;
+    }
+    return _programaDesdeFila(filas.first);
+  }
+
+  @override
+  Future<Programa?> obtenerProgramaSiguiente(
+    String canalEpgId, {
+    required DateTime ahora,
+  }) async {
+    final filas = await _db.query(
+      'programas',
+      where: 'canal_epg_id = ? AND inicio > ?',
+      whereArgs: [canalEpgId, _msUtc(ahora)],
+      orderBy: 'inicio ASC',
+      limit: 1,
+    );
+    if (filas.isEmpty) {
+      return null;
+    }
+    return _programaDesdeFila(filas.first);
+  }
+
+  @override
+  Future<void> eliminarGuiaEpg() async {
+    await _db.transaction((txn) async {
+      await txn.delete('programas');
+      await txn.delete('canales_epg');
+    });
+  }
+
+  @override
   Future<int> contarProgramas() async {
     final filas = await _db.rawQuery('SELECT COUNT(*) AS total FROM programas');
     return filas.first['total'] as int;

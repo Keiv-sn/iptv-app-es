@@ -65,6 +65,21 @@ abstract class RepositorioEpg {
     required DateTime hasta,
   });
 
+  /// Programa en emisión en [ahora] (`inicio <= ahora < fin`), o nulo.
+  Future<Programa?> obtenerProgramaActual(
+    String canalEpgId, {
+    required DateTime ahora,
+  });
+
+  /// Primer programa que empieza después de [ahora], o nulo.
+  Future<Programa?> obtenerProgramaSiguiente(
+    String canalEpgId, {
+    required DateTime ahora,
+  });
+
+  /// Elimina todos los canales y programas de la guía activa.
+  Future<void> eliminarGuiaEpg();
+
   Future<int> contarProgramas();
 }
 
