@@ -433,6 +433,134 @@ void main() {
     },
   );
 
+  test('elimina la guia EPG completa y permite guardar una nueva', () async {
+    await epg.guardarCanalesEpg([
+      const CanalEpg(id: 'canal-viejo', nombre: 'Canal viejo'),
+      const CanalEpg(id: 'canal-sin-programas', nombre: 'Sin programas'),
+    ]);
+    final base = DateTime.utc(2026, 12, 30, 10);
+    await epg.guardarProgramas([
+      Programa(
+        canalEpgId: 'canal-viejo',
+        titulo: 'Programa viejo',
+        inicio: base,
+        fin: base.add(const Duration(hours: 1)),
+      ),
+    ]);
+    expect(await epg.contarProgramas(), 1);
+
+    await epg.eliminarGuiaEpg();
+
+    expect(await epg.contarProgramas(), 0);
+    expect(await db.query('programas'), isEmpty);
+    expect(await db.query('canales_epg'), isEmpty);
+    await epg.eliminarGuiaEpg();
+    expect(await epg.contarProgramas(), 0);
+
+    await epg.guardarCanalesEpg([
+      const CanalEpg(id: 'canal-nuevo', nombre: 'Canal nuevo'),
+    ]);
+    await epg.guardarProgramas([
+      Programa(
+        canalEpgId: 'canal-nuevo',
+        titulo: 'Programa nuevo',
+        inicio: base,
+        fin: base.add(const Duration(hours: 1)),
+      ),
+    ]);
+    expect(await epg.contarProgramas(), 1);
+    expect(await db.query('canales_epg'), hasLength(1));
+  });
+
+  test('consulta programa actual y siguiente con limites en UTC', () async {
+    await epg.guardarCanalesEpg([
+      const CanalEpg(id: 'canal-guia', nombre: 'Canal con guia'),
+      const CanalEpg(id: 'canal-vacio', nombre: 'Canal sin programas'),
+    ]);
+    final base = DateTime.utc(2026, 12, 30, 10);
+    await epg.guardarProgramas([
+      Programa(
+        canalEpgId: 'canal-guia',
+        titulo: 'A',
+        inicio: base,
+        fin: base.add(const Duration(hours: 1)),
+      ),
+      Programa(
+        canalEpgId: 'canal-guia',
+        titulo: 'B',
+        inicio: base.add(const Duration(hours: 1)),
+        fin: base.add(const Duration(hours: 2)),
+      ),
+      Programa(
+        canalEpgId: 'canal-guia',
+        titulo: 'C',
+        inicio: base.add(const Duration(hours: 3)),
+        fin: base.add(const Duration(hours: 4)),
+      ),
+    ]);
+
+    final inicioA = await epg.obtenerProgramaActual('canal-guia', ahora: base);
+    expect(inicioA?.titulo, 'A');
+    expect(inicioA?.inicio.isUtc, isTrue);
+    final siguienteDeA = await epg.obtenerProgramaSiguiente(
+      'canal-guia',
+      ahora: base,
+    );
+    expect(siguienteDeA?.titulo, 'B');
+    expect(siguienteDeA?.inicio.isUtc, isTrue);
+
+    final finA = base.add(const Duration(hours: 1));
+    final enB = await epg.obtenerProgramaActual('canal-guia', ahora: finA);
+    expect(enB?.titulo, 'B');
+    expect(
+      (await epg.obtenerProgramaSiguiente('canal-guia', ahora: finA))?.titulo,
+      'C',
+    );
+
+    final finB = base.add(const Duration(hours: 2));
+    expect(await epg.obtenerProgramaActual('canal-guia', ahora: finB), isNull);
+    expect(
+      (await epg.obtenerProgramaSiguiente('canal-guia', ahora: finB))?.titulo,
+      'C',
+    );
+
+    final duranteC = base.add(const Duration(hours: 3, minutes: 30));
+    expect(
+      (await epg.obtenerProgramaActual('canal-guia', ahora: duranteC))?.titulo,
+      'C',
+    );
+    expect(
+      await epg.obtenerProgramaSiguiente('canal-guia', ahora: duranteC),
+      isNull,
+    );
+
+    final finC = base.add(const Duration(hours: 4));
+    expect(await epg.obtenerProgramaActual('canal-guia', ahora: finC), isNull);
+    expect(
+      await epg.obtenerProgramaSiguiente('canal-guia', ahora: finC),
+      isNull,
+    );
+
+    final ahoraLocal = base.add(const Duration(minutes: 30)).toLocal();
+    final actualLocal = await epg.obtenerProgramaActual(
+      'canal-guia',
+      ahora: ahoraLocal,
+    );
+    expect(actualLocal?.titulo, 'A');
+    expect(actualLocal?.inicio.isUtc, isTrue);
+
+    expect(await epg.obtenerProgramaActual('canal-vacio', ahora: base), isNull);
+    expect(
+      await epg.obtenerProgramaSiguiente('canal-vacio', ahora: base),
+      isNull,
+    );
+    expect(await epg.obtenerProgramaActual('no-existe', ahora: base), isNull);
+    expect(
+      await epg.obtenerProgramaSiguiente('no-existe', ahora: base),
+      isNull,
+    );
+  });
+
   test('guarda favoritos y ajustes con sustitucion por clave', () async {
     final fuenteId = await crearFuente();
     await canales.guardarCanales([
