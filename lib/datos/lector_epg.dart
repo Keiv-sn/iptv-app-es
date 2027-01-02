@@ -269,6 +269,7 @@ class _AnalizadorEpg {
   int _programasLeidos = 0;
   bool _truncada = false;
   bool _tieneRaizTv = false;
+  bool _enRaizTv = false;
 
   bool _enCanal = false;
   bool _enPrograma = false;
@@ -295,16 +296,21 @@ class _AnalizadorEpg {
   Future<void> procesar(XmlEvent evento) async {
     if (evento is XmlStartElementEvent) {
       final profundidad = _profundidad + 1;
-      if (_profundidad == 0 && evento.name == 'tv') {
-        _tieneRaizTv = true;
+      if (_profundidad == 0) {
+        if (evento.name == 'tv' && !_tieneRaizTv) {
+          _tieneRaizTv = true;
+          _enRaizTv = !evento.isSelfClosing;
+        } else {
+          _enRaizTv = false;
+        }
       }
-      if (_tieneRaizTv &&
+      if (_enRaizTv &&
           _profundidad == 1 &&
           evento.name == 'channel' &&
           !_enCanal &&
           !_enPrograma) {
         await _iniciarCanal(evento, profundidad);
-      } else if (_tieneRaizTv &&
+      } else if (_enRaizTv &&
           _profundidad == 1 &&
           evento.name == 'programme' &&
           !_enCanal &&
@@ -334,6 +340,9 @@ class _AnalizadorEpg {
           profundidad == _profundidadElemento &&
           evento.name == 'programme') {
         await _cerrarPrograma();
+      }
+      if (_profundidad == 1 && evento.name == 'tv') {
+        _enRaizTv = false;
       }
       if (_profundidad > 0) {
         _profundidad--;
