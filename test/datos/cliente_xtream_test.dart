@@ -94,10 +94,7 @@ Object? _capturarSync(void Function() accion) {
   return null;
 }
 
-void _esperarErrorSanitizado(
-  Object? error, {
-  List<String> extras = const [],
-}) {
+void _esperarErrorSanitizado(Object? error, {List<String> extras = const []}) {
   expect(error, isA<ErrorXtream>());
   final mensaje = error.toString();
   for (final prohibido in <String>[
@@ -121,10 +118,7 @@ void _esperarErrorSanitizado(
 void main() {
   test('construye URLs de player_api.php con host, puerto y accion', () {
     final cliente = ClienteXtream(
-      _configuracion(
-        servidor: 'http://$dominioFicticio/',
-        puerto: 8080,
-      ),
+      _configuracion(servidor: 'http://$dominioFicticio/', puerto: 8080),
     );
 
     final autenticacion = cliente.construirUrlApi();
@@ -180,12 +174,7 @@ void main() {
       'http://$dominioFicticio:8080/live/'
       '$usuarioFicticio/$claveFicticia/101',
     );
-    expect(url.pathSegments, [
-      'live',
-      usuarioFicticio,
-      claveFicticia,
-      '101',
-    ]);
+    expect(url.pathSegments, ['live', usuarioFicticio, claveFicticia, '101']);
   });
 
   test('construye URL de reproduccion con extension configurable', () {
@@ -213,30 +202,33 @@ void main() {
     );
   });
 
-  test('codifica credenciales e id como segmentos de la URL de reproduccion', () {
-    final cliente = ClienteXtream(
-      ConfigXtream(
-        servidor: 'http://$dominioFicticio',
-        puerto: 8080,
-        usuario: 'usuario@ficticio',
-        clave: 'clave/ficticia',
-      ),
-    );
+  test(
+    'codifica credenciales e id como segmentos de la URL de reproduccion',
+    () {
+      final cliente = ClienteXtream(
+        ConfigXtream(
+          servidor: 'http://$dominioFicticio',
+          puerto: 8080,
+          usuario: 'usuario@ficticio',
+          clave: 'clave/ficticia',
+        ),
+      );
 
-    final url = cliente.construirUrlEnVivo('101');
+      final url = cliente.construirUrlEnVivo('101');
 
-    expect(
-      url.toString(),
-      'http://$dominioFicticio:8080/live/'
-      'usuario%40ficticio/clave%2Fficticia/101',
-    );
-    expect(url.pathSegments, [
-      'live',
-      'usuario@ficticio',
-      'clave/ficticia',
-      '101',
-    ]);
-  });
+      expect(
+        url.toString(),
+        'http://$dominioFicticio:8080/live/'
+        'usuario%40ficticio/clave%2Fficticia/101',
+      );
+      expect(url.pathSegments, [
+        'live',
+        'usuario@ficticio',
+        'clave/ficticia',
+        '101',
+      ]);
+    },
+  );
 
   test('rechaza configuracion invalida sin exponer credenciales', () {
     final casos = <ConfigXtream Function()>[
@@ -246,8 +238,7 @@ void main() {
         clave: claveFicticia,
       ),
       () => ConfigXtream(
-        servidor:
-            'http://$usuarioFicticio:$claveFicticia@$dominioFicticio',
+        servidor: 'http://$usuarioFicticio:$claveFicticia@$dominioFicticio',
         usuario: usuarioFicticio,
         clave: claveFicticia,
       ),
@@ -307,21 +298,24 @@ void main() {
     }
   });
 
-  test('rechaza id o extension invalidos al construir la URL de reproduccion', () {
-    final cliente = ClienteXtream(
-      _configuracion(servidor: 'http://$dominioFicticio', puerto: 8080),
-    );
+  test(
+    'rechaza id o extension invalidos al construir la URL de reproduccion',
+    () {
+      final cliente = ClienteXtream(
+        _configuracion(servidor: 'http://$dominioFicticio', puerto: 8080),
+      );
 
-    final errorId = _capturarSync(() {
-      cliente.construirUrlEnVivo('   ');
-    });
-    _esperarErrorSanitizado(errorId);
+      final errorId = _capturarSync(() {
+        cliente.construirUrlEnVivo('   ');
+      });
+      _esperarErrorSanitizado(errorId);
 
-    final errorExtension = _capturarSync(() {
-      cliente.construirUrlEnVivo('101', extension: '../secreto');
-    });
-    _esperarErrorSanitizado(errorExtension);
-  });
+      final errorExtension = _capturarSync(() {
+        cliente.construirUrlEnVivo('101', extension: '../secreto');
+      });
+      _esperarErrorSanitizado(errorExtension);
+    },
+  );
 
   test('autentica contra el servidor local simulado', () async {
     final solicitudes = <Uri>[];
@@ -391,45 +385,51 @@ void main() {
     }
   });
 
-  test('informa autenticacion vacia o con JSON invalido sin exponer datos', () async {
-    final cuerpos = <String>[
-      '',
-      '{invalido $usuarioFicticio $claveFicticia cuerpo-secreto',
-    ];
-    var indice = 0;
-    final servidor = await _servidorSimulado((solicitud) async {
-      await _escribirRespuesta(solicitud, cuerpos[indice++]);
-    });
-    final cliente = ClienteXtream(_configuracionLocal(servidor));
+  test(
+    'informa autenticacion vacia o con JSON invalido sin exponer datos',
+    () async {
+      final cuerpos = <String>[
+        '',
+        '{invalido $usuarioFicticio $claveFicticia cuerpo-secreto',
+      ];
+      var indice = 0;
+      final servidor = await _servidorSimulado((solicitud) async {
+        await _escribirRespuesta(solicitud, cuerpos[indice++]);
+      });
+      final cliente = ClienteXtream(_configuracionLocal(servidor));
 
-    for (var i = 0; i < cuerpos.length; i++) {
+      for (var i = 0; i < cuerpos.length; i++) {
+        final error = await _capturar(cliente.autenticar);
+        _esperarErrorSanitizado(
+          error,
+          extras: [servidor.address.address, 'cuerpo-secreto'],
+        );
+      }
+    },
+  );
+
+  test(
+    'informa HTTP no 200 al autenticar sin exponer URL ni credenciales',
+    () async {
+      final servidor = await _servidorSimulado((solicitud) async {
+        await _escribirRespuesta(
+          solicitud,
+          'usuario-ficticio clave-ficticia cuerpo-secreto',
+          statusCode: HttpStatus.unauthorized,
+        );
+      });
+      final cliente = ClienteXtream(_configuracionLocal(servidor));
+
       final error = await _capturar(cliente.autenticar);
+
+      expect(error, isA<ErrorXtream>());
+      expect(error.toString(), contains('401'));
       _esperarErrorSanitizado(
         error,
         extras: [servidor.address.address, 'cuerpo-secreto'],
       );
-    }
-  });
-
-  test('informa HTTP no 200 al autenticar sin exponer URL ni credenciales', () async {
-    final servidor = await _servidorSimulado((solicitud) async {
-      await _escribirRespuesta(
-        solicitud,
-        'usuario-ficticio clave-ficticia cuerpo-secreto',
-        statusCode: HttpStatus.unauthorized,
-      );
-    });
-    final cliente = ClienteXtream(_configuracionLocal(servidor));
-
-    final error = await _capturar(cliente.autenticar);
-
-    expect(error, isA<ErrorXtream>());
-    expect(error.toString(), contains('401'));
-    _esperarErrorSanitizado(
-      error,
-      extras: [servidor.address.address, 'cuerpo-secreto'],
-    );
-  });
+    },
+  );
 
   test('obtiene categorias en vivo del servidor simulado', () async {
     final solicitudes = <Uri>[];
@@ -456,11 +456,7 @@ void main() {
       'password': claveFicticia,
       'action': 'get_live_categories',
     });
-    expect(categorias.map((categoria) => categoria.idOrigen), [
-      '1',
-      '2',
-      '4',
-    ]);
+    expect(categorias.map((categoria) => categoria.idOrigen), ['1', '2', '4']);
     expect(categorias.map((categoria) => categoria.nombre), [
       'Deportes',
       'Noticias',
@@ -551,27 +547,30 @@ void main() {
     }
   });
 
-  test('informa JSON invalido en categorias y canales sin exponer datos', () async {
-    final servidor = await _servidorSimulado((solicitud) async {
-      await _escribirRespuesta(
-        solicitud,
-        '{invalido $usuarioFicticio $claveFicticia cuerpo-secreto',
+  test(
+    'informa JSON invalido en categorias y canales sin exponer datos',
+    () async {
+      final servidor = await _servidorSimulado((solicitud) async {
+        await _escribirRespuesta(
+          solicitud,
+          '{invalido $usuarioFicticio $claveFicticia cuerpo-secreto',
+        );
+      });
+      final cliente = ClienteXtream(_configuracionLocal(servidor));
+
+      final errorCategorias = await _capturar(cliente.obtenerCategoriasEnVivo);
+      _esperarErrorSanitizado(
+        errorCategorias,
+        extras: [servidor.address.address, 'cuerpo-secreto'],
       );
-    });
-    final cliente = ClienteXtream(_configuracionLocal(servidor));
 
-    final errorCategorias = await _capturar(cliente.obtenerCategoriasEnVivo);
-    _esperarErrorSanitizado(
-      errorCategorias,
-      extras: [servidor.address.address, 'cuerpo-secreto'],
-    );
-
-    final errorCanales = await _capturar(cliente.obtenerCanalesEnVivo);
-    _esperarErrorSanitizado(
-      errorCanales,
-      extras: [servidor.address.address, 'cuerpo-secreto'],
-    );
-  });
+      final errorCanales = await _capturar(cliente.obtenerCanalesEnVivo);
+      _esperarErrorSanitizado(
+        errorCanales,
+        extras: [servidor.address.address, 'cuerpo-secreto'],
+      );
+    },
+  );
 
   test('rechaza respuestas que no son lista en categorias y canales', () async {
     final servidor = await _servidorSimulado((solicitud) async {
@@ -592,25 +591,28 @@ void main() {
     _esperarErrorSanitizado(errorCanales, extras: [servidor.address.address]);
   });
 
-  test('informa HTTP no 200 al obtener canales sin exponer URL ni credenciales', () async {
-    final servidor = await _servidorSimulado((solicitud) async {
-      await _escribirRespuesta(
-        solicitud,
-        'usuario-ficticio clave-ficticia cuerpo-secreto',
-        statusCode: HttpStatus.internalServerError,
+  test(
+    'informa HTTP no 200 al obtener canales sin exponer URL ni credenciales',
+    () async {
+      final servidor = await _servidorSimulado((solicitud) async {
+        await _escribirRespuesta(
+          solicitud,
+          'usuario-ficticio clave-ficticia cuerpo-secreto',
+          statusCode: HttpStatus.internalServerError,
+        );
+      });
+      final cliente = ClienteXtream(_configuracionLocal(servidor));
+
+      final error = await _capturar(cliente.obtenerCanalesEnVivo);
+
+      expect(error, isA<ErrorXtream>());
+      expect(error.toString(), contains('500'));
+      _esperarErrorSanitizado(
+        error,
+        extras: [servidor.address.address, 'cuerpo-secreto'],
       );
-    });
-    final cliente = ClienteXtream(_configuracionLocal(servidor));
-
-    final error = await _capturar(cliente.obtenerCanalesEnVivo);
-
-    expect(error, isA<ErrorXtream>());
-    expect(error.toString(), contains('500'));
-    _esperarErrorSanitizado(
-      error,
-      extras: [servidor.address.address, 'cuerpo-secreto'],
-    );
-  });
+    },
+  );
 
   test('no sigue redirecciones para no reenviar credenciales', () async {
     var destinoSolicitado = false;
